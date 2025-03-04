@@ -7,7 +7,7 @@ Route::get('/about', [App\Http\Controllers\Website\WebsiteController::class, 'ab
 Route::get('/privacy-policy', [App\Http\Controllers\Website\WebsiteController::class, 'privacyPolicy'])->name('website.privacy-policy');
 Route::get('/terms-and-conditions', [App\Http\Controllers\Website\WebsiteController::class, 'termsAndConditions'])->name('website.terms-and-conditions');
 Route::get('/contact', [App\Http\Controllers\Website\WebsiteController::class, 'contact'])->name('website.contact');
-Route::post('/contact', [App\Http\Controllers\Website\WebsiteController::class, 'contactSubmit'])->name('website.contact');
+Route::post('/contact', [App\Http\Controllers\Website\WebsiteController::class, 'contactSubmit']);
 
 
 Route::post('/auto-deploy', [App\Http\Controllers\DeploymentController::class, 'index']);
