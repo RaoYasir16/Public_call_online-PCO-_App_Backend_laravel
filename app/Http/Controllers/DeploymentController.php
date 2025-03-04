@@ -11,11 +11,10 @@ class DeploymentController extends Controller
     public function index(Request $request)
     {
         $messagesData[] = "Triggering Auto Deployment on " . config('app.url');
-        $githubPayload = $request->getContent();
-        $githubHash = $request->header('X-Hub-Signature');
-        $localToken = env('DEPLOY_SECRET');
-        $localHash = 'sha1=' . hash_hmac('sha1', $githubPayload, $localToken, false);
-        if (hash_equals($githubHash, $localHash)) {
+        $githubSecret = env('DEPLOY_SECRET');
+        $signature = $request->header('X-Hub-Signature-256');
+
+        if ($this->verifySignature($githubSecret, $signature, $request->getContent())) {
             // Define the full path to your deployment script
             $scriptPath = base_path('.bash/deploy.sh');
 
@@ -48,7 +47,7 @@ class DeploymentController extends Controller
 
     private function verifySignature($githubSecret, $signature, $payload)
     {
-        if ( ! $signature || ! $githubSecret) {
+        if (!$signature || !$githubSecret) {
             return false;
         }
 
