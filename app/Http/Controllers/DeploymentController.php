@@ -8,47 +8,51 @@ use Symfony\Component\Process\Process;
 
 class DeploymentController extends Controller
 {
-    //TODO::FIX validation
     public function index(Request $request)
     {
-        $messagesData[] = "Triggering Auto Deployment on " . config('app.url');
+        $messagesData = [];
+        $status = 401; // Default unauthorized status
+        $message = "Unauthorized access attempt";
+
+        // Verify signature first
         $githubSecret = env('DEPLOY_SECRET');
         $signature = $request->header('X-Hub-Signature-256');
 
-        //        if ($this->verifySignature($githubSecret, $signature, $request->getContent())) {
-        // Define the full path to your deployment script
-        $scriptPath = base_path('.bash/deploy.sh');
+        if ($this->verifySignature($githubSecret, $signature, $request->getContent())) {
+            $status = 200;
+            $message = "Deployment initiated";
+            $messagesData[] = "Triggering Auto Deployment on " . config('app.url');
 
-        // sleep for 10 second before auto deployment
-        sleep(10);
+            try {
+                // Run deployment in background to prevent timeout
+                $scriptPath = base_path('.bash/deploy.sh');
+                $output = shell_exec("nohup bash {$scriptPath} > /dev/null 2>&1 &");
 
-        // Create a Process to execute the script
-        $process = new Process([$scriptPath]);
-        $process->run(function ($type, $buffer): void {
-            echo $buffer;
-        });
+                $messagesData[] = "Deployment process started";
+                Log::info('Deployment started successfully', $messagesData);
 
-        $messagesData[] = $process->getOutput();
-        $message = "Auto Deployment Completed " . config('app.url');
-        $status = 200;
-        //        } else {
-        //            $status = 401;
-        //            $message = "Your are not authorized to perform this action on " . config('app.url');
-        //        }
+            } catch (\Throwable $e) {
+                $status = 500;
+                $message = "Deployment failed";
+                $messagesData[] = "Error: " . $e->getMessage();
+                Log::error('Deployment failed', $messagesData);
+            }
+        } else {
+            Log::warning('Unauthorized deployment attempt', [
+                'ip' => $request->ip(),
+                'signature' => $signature
+            ]);
+        }
 
-        Log::info($message, $messagesData);
-
-        return response()->json(
-            [
-                'message' => $message,
-            ],
-            $status
-        );
+        return response()->json([
+            'message' => $message,
+            'data' => $messagesData
+        ], $status);
     }
 
     private function verifySignature($githubSecret, $signature, $payload)
     {
-        if ( ! $signature || ! $githubSecret) {
+        if (!$signature || !$githubSecret) {
             return false;
         }
 
