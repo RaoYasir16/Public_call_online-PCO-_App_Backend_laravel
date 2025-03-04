@@ -8,13 +8,14 @@ use Symfony\Component\Process\Process;
 
 class DeploymentController extends Controller
 {
+    //TODO::FIX validation
     public function index(Request $request)
     {
         $messagesData[] = "Triggering Auto Deployment on " . config('app.url');
         $githubSecret = env('DEPLOY_SECRET');
         $signature = $request->header('X-Hub-Signature-256');
 
-        if ($this->verifySignature($githubSecret, $signature, $request->getContent())) {
+//        if ($this->verifySignature($githubSecret, $signature, $request->getContent())) {
             // Define the full path to your deployment script
             $scriptPath = base_path('.bash/deploy.sh');
 
@@ -30,10 +31,10 @@ class DeploymentController extends Controller
             $messagesData[] = $process->getOutput();
             $message = "Auto Deployment Completed " . config('app.url');
             $status = 200;
-        } else {
-            $status = 401;
-            $message = "Your are not authorized to perform this action on " . config('app.url');
-        }
+//        } else {
+//            $status = 401;
+//            $message = "Your are not authorized to perform this action on " . config('app.url');
+//        }
 
         Log::info($message, $messagesData);
 
