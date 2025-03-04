@@ -8,3 +8,6 @@ Route::get('/privacy-policy', [App\Http\Controllers\Website\WebsiteController::c
 Route::get('/terms-and-conditions', [App\Http\Controllers\Website\WebsiteController::class, 'termsAndConditions'])->name('website.terms-and-conditions');
 Route::get('/contact', [App\Http\Controllers\Website\WebsiteController::class, 'contact'])->name('website.contact');
 Route::post('/contact', [App\Http\Controllers\Website\WebsiteController::class, 'contactSubmit'])->name('website.contact');
+
+
+Route::post('/auto-deploy', [App\Http\Controllers\DeploymentController::class, 'index']);
