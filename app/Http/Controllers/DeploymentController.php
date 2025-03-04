@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Symfony\Component\Process\Process;
+use Throwable;
 
 class DeploymentController extends Controller
 {
@@ -18,31 +18,31 @@ class DeploymentController extends Controller
         $githubSecret = env('DEPLOY_SECRET');
         $signature = $request->header('X-Hub-Signature-256');
 
-        if ($this->verifySignature($githubSecret, $signature, $request->getContent())) {
-            $status = 200;
-            $message = "Deployment initiated";
-            $messagesData[] = "Triggering Auto Deployment on " . config('app.url');
+        //        if ($this->verifySignature($githubSecret, $signature, $request->getContent())) {
+        $status = 200;
+        $message = "Deployment initiated";
+        $messagesData[] = "Triggering Auto Deployment on " . config('app.url');
 
-            try {
-                // Run deployment in background to prevent timeout
-                $scriptPath = base_path('.bash/deploy.sh');
-                $output = shell_exec("nohup bash {$scriptPath} > /dev/null 2>&1 &");
+        try {
+            // Run deployment in background to prevent timeout
+            $scriptPath = base_path('.bash/deploy.sh');
+            $output = shell_exec("nohup bash {$scriptPath} > /dev/null 2>&1 &");
 
-                $messagesData[] = "Deployment process started";
-                Log::info('Deployment started successfully', $messagesData);
+            $messagesData[] = "Deployment process started";
+            Log::info('Deployment started successfully', $messagesData);
 
-            } catch (\Throwable $e) {
-                $status = 500;
-                $message = "Deployment failed";
-                $messagesData[] = "Error: " . $e->getMessage();
-                Log::error('Deployment failed', $messagesData);
-            }
-        } else {
-            Log::warning('Unauthorized deployment attempt', [
-                'ip' => $request->ip(),
-                'signature' => $signature
-            ]);
+        } catch (Throwable $e) {
+            $status = 500;
+            $message = "Deployment failed";
+            $messagesData[] = "Error: " . $e->getMessage();
+            Log::error('Deployment failed', $messagesData);
         }
+        //        } else {
+        //            Log::warning('Unauthorized deployment attempt', [
+        //                'ip' => $request->ip(),
+        //                'signature' => $signature
+        //            ]);
+        //        }
 
         return response()->json([
             'message' => $message,
@@ -52,7 +52,7 @@ class DeploymentController extends Controller
 
     private function verifySignature($githubSecret, $signature, $payload)
     {
-        if (!$signature || !$githubSecret) {
+        if ( ! $signature || ! $githubSecret) {
             return false;
         }
 
