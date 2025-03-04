@@ -10,4 +10,4 @@ Route::get('/contact', [App\Http\Controllers\Website\WebsiteController::class, '
 Route::post('/contact', [App\Http\Controllers\Website\WebsiteController::class, 'contactSubmit'])->name('website.contact');
 
 
-Route::get('/auto-deploy', [App\Http\Controllers\DeploymentController::class, 'index']);
+Route::post('/auto-deploy', [App\Http\Controllers\DeploymentController::class, 'index']);
