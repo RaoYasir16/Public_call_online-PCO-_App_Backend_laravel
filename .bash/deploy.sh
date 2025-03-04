@@ -1,20 +1,48 @@
 #!/bin/sh
 
-cd /home/publicc1/public_html/
+# Path to Laravel log file
+LOG_FILE="/home/publicc1/public_html/storage/logs/laravel.log"
 
+# Function to log messages in Laravel format
+log_to_laravel() {
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] deploy.INFO: $1" >> "$LOG_FILE"
+}
 
-git pull origin master
+# Start deployment
+log_to_laravel "========== Starting deployment =========="
 
-composer install --ignore-platform-reqs --no-dev --no-interaction --prefer-dist --optimize-autoloader
+# 1. Navigate to project
+cd /home/publicc1/public_html/ || {
+    log_to_laravel "FAILED: Could not change directory"
+    exit 1
+}
 
-php artisan migrate --force
+# 2. Git pull
+log_to_laravel "Running: git pull origin master"
+git pull origin master >> "$LOG_FILE" 2>&1
+GIT_EXIT_CODE=$?
+[ $GIT_EXIT_CODE -eq 0 ] && log_to_laravel "Git pull successful" || log_to_laravel "Git pull failed"
 
-php artisan optimize:clear
+# 3. Composer install
+log_to_laravel "Running: composer install"
+composer install --ignore-platform-reqs --no-dev --no-interaction --prefer-dist --optimize-autoloader >> "$LOG_FILE" 2>&1
+COMPOSER_EXIT_CODE=$?
+[ $COMPOSER_EXIT_CODE -eq 0 ] && log_to_laravel "Composer install successful" || log_to_laravel "Composer install failed"
 
-php artisan config:cache
+# 4. Database migrations
+log_to_laravel "Running: php artisan migrate --force"
+php artisan migrate --force >> "$LOG_FILE" 2>&1
+MIGRATE_EXIT_CODE=$?
+[ $MIGRATE_EXIT_CODE -eq 0 ] && log_to_laravel "Migrations successful" || log_to_laravel "Migrations failed"
 
-php artisan route:cache
+# 5. Optimization commands
+log_to_laravel "Running optimization sequence"
+{
+    php artisan optimize:clear
+    php artisan config:cache
+    php artisan route:cache
+    php artisan view:cache
+    php artisan optimize
+} >> "$LOG_FILE" 2>&1
 
-php artisan view:cache
-
-php artisan optimize
+log_to_laravel "========== Deployment completed =========="
