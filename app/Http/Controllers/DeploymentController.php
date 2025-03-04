@@ -3,50 +3,47 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Log;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\Process\Process;
 
 class DeploymentController extends Controller
 {
     public function index(Request $request)
     {
-        // Verify the secret token
-        $githubSecret = env('DEPLOY_SECRET');
-        $signature = $request->header('X-Hub-Signature-256');
+        $messagesData[] = "Triggering Auto Deployment on " . config('app.url');
+        $githubPayload = $request->getContent();
+        $githubHash = $request->header('X-Hub-Signature');
+        $localToken = env('DEPLOY_SECRET');
+        $localHash = 'sha1=' . hash_hmac('sha1', $githubPayload, $localToken, false);
+        if (hash_equals($githubHash, $localHash)) {
+            // Define the full path to your deployment script
+            $scriptPath = base_path('.bash/deploy.sh');
 
-        if ( ! $this->verifySignature($githubSecret, $signature, $request->getContent())) {
-            abort(403, 'Invalid signature');
+            // sleep for 10 second before auto deployment
+            sleep(10);
+
+            // Create a Process to execute the script
+            $process = new Process([$scriptPath]);
+            $process->run(function ($type, $buffer): void {
+                echo $buffer;
+            });
+
+            $messagesData[] = $process->getOutput();
+            $message = "Auto Deployment Completed " . config('app.url');
+            $status = 200;
+        } else {
+            $status = 401;
+            $message = "Your are not authorized to perform this action on " . config('app.url');
         }
 
-        // Deployment commands
-        $commands = [
-            'cd /home/publicc1/public_html',
-            'git pull origin master',
-            'composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader',
-            'php artisan optimize:clear',
-            'php artisan config:cache',
-            'php artisan route:cache',
-            'php artisan view:cache',
-            'php artisan optimize',
-            'chmod -R 755 storage',
-            'chmod -R 755 bootstrap/cache'
-        ];
+        Log::info($message, $messagesData);
 
-        // Execute commands
-        $output = [];
-        foreach ($commands as $command) {
-            $process = Process::fromShellCommandline($command);
-            $process->run();
-
-            if ( ! $process->isSuccessful()) {
-                Log::error("Deployment failed: " . $process->getErrorOutput());
-                abort(500, "Deployment failed");
-            }
-
-            $output[] = $command . "\n" . $process->getOutput();
-        }
-
-        return response()->json(['success' => true, 'output' => $output]);
+        return response()->json(
+            [
+                'message' => $message,
+            ],
+            $status
+        );
     }
 
     private function verifySignature($githubSecret, $signature, $payload)
