@@ -15,26 +15,26 @@ class DeploymentController extends Controller
         $githubSecret = env('DEPLOY_SECRET');
         $signature = $request->header('X-Hub-Signature-256');
 
-//        if ($this->verifySignature($githubSecret, $signature, $request->getContent())) {
-            // Define the full path to your deployment script
-            $scriptPath = base_path('.bash/deploy.sh');
+        //        if ($this->verifySignature($githubSecret, $signature, $request->getContent())) {
+        // Define the full path to your deployment script
+        $scriptPath = base_path('.bash/deploy.sh');
 
-            // sleep for 10 second before auto deployment
-            sleep(10);
+        // sleep for 10 second before auto deployment
+        sleep(10);
 
-            // Create a Process to execute the script
-            $process = new Process([$scriptPath]);
-            $process->run(function ($type, $buffer): void {
-                echo $buffer;
-            });
+        // Create a Process to execute the script
+        $process = new Process([$scriptPath]);
+        $process->run(function ($type, $buffer): void {
+            echo $buffer;
+        });
 
-            $messagesData[] = $process->getOutput();
-            $message = "Auto Deployment Completed " . config('app.url');
-            $status = 200;
-//        } else {
-//            $status = 401;
-//            $message = "Your are not authorized to perform this action on " . config('app.url');
-//        }
+        $messagesData[] = $process->getOutput();
+        $message = "Auto Deployment Completed " . config('app.url');
+        $status = 200;
+        //        } else {
+        //            $status = 401;
+        //            $message = "Your are not authorized to perform this action on " . config('app.url');
+        //        }
 
         Log::info($message, $messagesData);
 
@@ -48,7 +48,7 @@ class DeploymentController extends Controller
 
     private function verifySignature($githubSecret, $signature, $payload)
     {
-        if (!$signature || !$githubSecret) {
+        if ( ! $signature || ! $githubSecret) {
             return false;
         }
 
