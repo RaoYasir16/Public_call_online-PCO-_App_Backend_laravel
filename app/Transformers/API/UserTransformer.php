@@ -47,7 +47,7 @@ class UserTransformer extends TransformerAbstract
             'freelancer_request_status' => "no-request",
             'freelancer_request_note' => "",
             'about' => "",
-            'category_id' => -1,
+            'category_id' => (int)-1,
             'temporary_disabled' => false,
             'freelancer_profile_update_request' => ""
         ];
@@ -66,7 +66,7 @@ class UserTransformer extends TransformerAbstract
             $freelancerRequest = $model->freelancerRegistrationRequest;
             if ($freelancerRequest) {
                 $data['about'] = $freelancerRequest->data['about'] ?? $data['about'];
-                $data['category_id'] = $freelancerRequest->data['category_id'] ?? $data['category_id'];
+                $data['category_id'] = (int)$freelancerRequest->data['category_id'] ?? $data['category_id'];
                 $data['freelancer_request_status'] = $freelancerRequest->status->value ?? $data['freelancer_request_status'];
                 $data['freelancer_request_note'] = $freelancerRequest->notes;
             }
@@ -109,7 +109,7 @@ class UserTransformer extends TransformerAbstract
             $freelancerDetail = $model->freelancerDetail;
             if ($freelancerDetail) {
                 $data['about'] = $freelancerDetail->about ?? $data['about'];
-                $data['category_id'] = $freelancerDetail->category_id ?? $data['category_id'];
+                $data['category_id'] = (int)$freelancerDetail->category_id ?? $data['category_id'];
                 $data['whatsapp_number'] = $freelancerDetail->whatsapp_number ?? "";
                 $data['freelancer_request_status'] = RequestStatusEnum::APPROVED->value;
                 $data['temporary_disabled'] = (bool)$model->temporary_disabled;
