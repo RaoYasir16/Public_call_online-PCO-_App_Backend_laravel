@@ -10,7 +10,7 @@ class CountryTransformer extends TransformerAbstract
     public function transform(Model $model): array
     {
         return [
-            'id' => $model->id,
+            'id' => (int)$model->id,
             'name' => $model->name,
             'emoji' => $model->emoji,
             'phonecode' => $model->phonecode,
