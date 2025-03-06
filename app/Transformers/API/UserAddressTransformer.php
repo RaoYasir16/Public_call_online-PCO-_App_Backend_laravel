@@ -15,7 +15,7 @@ class UserAddressTransformer extends TransformerAbstract
     {
         return [
             'id' => $address->id,
-            'user_id' => $address->user_id,
+            'user_id' => (int)$address->user_id,
             'address_type' => $address->address_type,
             'contact_person_name' => $address->contact_person_name,
             'contact_person_number' => $address->contact_person_number,
