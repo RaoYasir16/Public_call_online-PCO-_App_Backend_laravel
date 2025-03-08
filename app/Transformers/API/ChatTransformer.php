@@ -18,6 +18,7 @@ class ChatTransformer extends TransformerAbstract
             'id' => (int)$chat->id,
             'user_id' => $user->id,
             'user_image' => $user->profile_picture_url,
+            'user_name' => $user->name,
             'last_message' => optional($chat->messages()->latest()->first())->message,
             'created_at' => $chat->created_at->toDateTimeString(),
             'updated_at' => $chat->updated_at->toDateTimeString(),
