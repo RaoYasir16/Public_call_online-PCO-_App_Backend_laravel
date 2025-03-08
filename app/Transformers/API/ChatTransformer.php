@@ -13,7 +13,7 @@ class ChatTransformer extends TransformerAbstract
      */
     public function transform(Chat $chat): array
     {
-        $user = $this->chatUser($chat->userOne, $chat->userTwo());
+        $user = $this->chatUser($chat->userOne(), $chat->userTwo());
         return [
             'id' => (int)$chat->id,
             'user_id' => $user->id,
