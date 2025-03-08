@@ -31,7 +31,7 @@ class ChatTransformer extends TransformerAbstract
      * @param $userTwo
      * @return mixed
      */
-    public function chatUser($userOne, $userTwo)
+    public function chatUser($userOne, $userTwo): mixed
     {
         return $userOne->id === auth()->user()->id ? $userTwo : $userOne;
     }
