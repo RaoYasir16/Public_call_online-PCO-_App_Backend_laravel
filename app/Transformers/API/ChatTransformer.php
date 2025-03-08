@@ -13,12 +13,26 @@ class ChatTransformer extends TransformerAbstract
      */
     public function transform(Chat $chat): array
     {
+        $user = $this->chatUser($chat->userOne, $chat->userTwo());
         return [
             'id' => (int)$chat->id,
-            'user_one' => $chat->userOne ? $chat->userOne->only(['id', 'name', 'phone']) : null,
-            'user_two' => $chat->userTwo ? $chat->userTwo->only(['id', 'name', 'phone']) : null,
-            'last_message' => optional($chat->messages()->latest()->first())->message, // example\n
+            'user_id' => $user->id,
+            'user_image' => $user->profile_picture_url,
+            'last_message' => optional($chat->messages()->latest()->first())->message,
             'created_at' => $chat->created_at->toDateTimeString(),
+            'updated_at' => $chat->updated_at->toDateTimeString(),
         ];
+    }
+
+    /**
+     * Check user an return the other
+     *
+     * @param $userOne
+     * @param $userTwo
+     * @return mixed
+     */
+    public function chatUser($userOne, $userTwo)
+    {
+        return $userOne->id === auth()->user()->id ? $userTwo : $userOne;
     }
 }
