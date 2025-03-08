@@ -27,6 +27,7 @@ class FreelancerTransformer extends TransformerAbstract
             'email' => (string)$model->email,
             'image' => (string)$model->profile_picture_url,
             'about' => (string)$model->freelancerDetail?->about,
+            'category_id' => (string)$model->freelancerDetail?->category?->id,
             'category' => (string)$model->freelancerDetail?->category?->name,
             'country' => (string)$model->country?->name,
             'city' => (string)$model->city?->name,

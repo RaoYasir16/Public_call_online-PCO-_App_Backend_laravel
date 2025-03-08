@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API;
 use App\Enums\User\UserStatus;
 use App\Enums\User\UserTypeEnum;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\API\Freelancer\SearchRequest;
 use App\Services\UserService;
 use App\Trait\TransformData;
 use App\Transformers\API\FreelancerTransformer;
@@ -32,13 +33,37 @@ class FreelancerController extends Controller
      *
      * @return JsonResponse
      */
-    public function index(): JsonResponse
+    public function index(SearchRequest $request): JsonResponse
     {
+        $validatedRequest = $request->validated();
+
+        $conditions = [
+            ['user_type', '=', UserTypeEnum::FREELANCER->value],
+            ['status', '=', UserStatus::ACTIVE->value],
+            ['temporary_disabled', '=', false],
+        ];
+
+        $query = $this->service->repository->model->newQuery()->where($conditions);
+
+        if (isset($validatedRequest['keyword'])) {
+            if (is_numeric($validatedRequest['keyword'])) {
+                $query->where('id', 'like', '%' . (int)$validatedRequest['keyword'] . '%');
+            } else {
+                $query->where('name', 'like', '%' . $validatedRequest['keyword'] . '%');
+            }
+        }
+
+        if (isset($validatedRequest['category_id'])) {
+            $query->whereHas('freelancerDetail', function ($q) use ($validatedRequest): void {
+                $q->where('category_id', '=', $validatedRequest['category_id']);
+            });
+        }
+
+        $relations = ['location', 'freelancerDetail.category', 'portfolio'];
+        $freelancers = $query->with($relations)->get();
+
         return $this->returnJsonResponse(
-            data: $this->transformCollection($this->service->allWhere([
-                ['user_type', '=', UserTypeEnum::FREELANCER->value],
-                ['status', '=', UserStatus::ACTIVE->value]
-            ], ['location', 'freelancerDetail.category', 'portfolio']), new FreelancerTransformer())['data'],
+            data: $this->transformCollection($freelancers, new FreelancerTransformer())['data'],
             onlyData: true
         );
     }
