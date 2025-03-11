@@ -6,6 +6,7 @@ use App\Enums\User\UserTypeEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\User\DisableRequest;
 use App\Http\Requests\API\User\FcmTokenRequest;
+use App\Http\Requests\API\User\UpdatePasswordRequest;
 use App\Http\Requests\API\User\UpdateRequest;
 use App\Services\FreelancerProfileUpdateRequestService;
 use App\Services\UserService;
@@ -15,6 +16,7 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
@@ -79,6 +81,19 @@ class UserController extends Controller
         $this->service->updateUser($request->validated(), Auth::id());
 
         return $this->returnJsonResponse("Profile Updated Successfully");
+    }
+
+    /**
+     * Update Password
+     *
+     * @param UpdatePasswordRequest $request
+     * @return JsonResponse
+     */
+    public function updatePassword(UpdatePasswordRequest $request): JsonResponse
+    {
+        $this->service->update(Auth::id(), ['password' => Hash::make($request->validated()['new_password'])]);
+
+        return $this->returnJsonResponse("Password Updated Successfully");
     }
 
     /**
