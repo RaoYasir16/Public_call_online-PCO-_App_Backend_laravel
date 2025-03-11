@@ -100,6 +100,12 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/{chat}/messages', [App\Http\Controllers\API\Chat\ChatMessageController::class, 'store']);
     });
 
+    Route::group(['prefix' => 'notifications'], function (): void {
+        Route::get('/', [App\Http\Controllers\API\NotificationController::class, 'index']);
+    });
+
+
+    // Test Pusher Routes
     Illuminate\Support\Facades\Broadcast::routes(['middleware' => ['auth:sanctum']]);
 
     Route::post('/pusher/auth', function (Illuminate\Http\Request $request) {
