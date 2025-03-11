@@ -99,4 +99,14 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/{chat}/messages', [App\Http\Controllers\API\Chat\ChatMessageController::class, 'store']);
     });
 
+    Illuminate\Support\Facades\Broadcast::routes(['middleware' => ['auth:sanctum']]);
+
+    Route::post('/pusher/auth', function (Illuminate\Http\Request $request) {
+        if ( ! auth()->check()) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        return Illuminate\Support\Facades\Broadcast::auth($request);
+    });
+
 });

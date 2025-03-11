@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API\Chat;
 
 use App\Enums\Chat\MessageEnum;
+use App\Events\MessageSentEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\Chat\ChatMessageRequest;
 use App\Services\ChatMessageAttachmentService;
@@ -78,6 +79,8 @@ class ChatMessageController extends Controller
         }
 
         $message->load('attachment');
+
+        broadcast(new MessageSentEvent($message))->toOthers();
 
         return $this->returnJsonResponse(data: $this->transformModel($message, new ChatMessageTransformer())['data'], onlyData: true);
     }
