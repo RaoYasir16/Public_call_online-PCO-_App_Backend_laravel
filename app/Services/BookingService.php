@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\Booking\StatusEnum;
+use App\Jobs\GenerateNotification;
 use App\Models\Booking;
 use App\Repositories\BookingRepository;
 use Exception;
@@ -45,6 +46,12 @@ class BookingService extends BaseService
             }
             $booking = $this->update($booking->id, ['attachments' => $attachmentsList]);
         }
+
+        GenerateNotification::dispatch(
+            $data['freelancer_id'],
+            "New Booking Request",
+            $booking->user->name . " has requested for a new booking",
+        );
 
         return $booking;
     }
@@ -129,7 +136,18 @@ class BookingService extends BaseService
             throw $exception;
         }
 
-        // TODO:: On Status Change Generate Notification
+        $title = "Booking Updated";
+        $description = "Booking " . $booking->booking_id . " has been updated. Check your bookings for further details";
+        GenerateNotification::dispatch(
+            $data['freelancer_id'],
+            $title,
+            $description
+        );
+        GenerateNotification::dispatch(
+            $userId,
+            $title,
+            $description
+        );
 
         return $booking;
     }
