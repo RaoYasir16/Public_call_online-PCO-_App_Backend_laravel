@@ -22,20 +22,10 @@ class UserController extends Controller
 {
     use TransformData;
 
-    /**
-     * @var UserService $service
-     */
     private UserService $service;
 
-    /**
-     * @var FreelancerProfileUpdateRequestService $freelancerProfileUpdateRequestService
-     */
     private FreelancerProfileUpdateRequestService $freelancerProfileUpdateRequestService;
 
-    /**
-     * @param UserService $service
-     * @param FreelancerProfileUpdateRequestService $freelancerProfileUpdateRequestService
-     */
     public function __construct(UserService $service, FreelancerProfileUpdateRequestService $freelancerProfileUpdateRequestService)
     {
         $this->service = $service;
@@ -44,9 +34,6 @@ class UserController extends Controller
 
     /**
      * User
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function show(Request $request): JsonResponse
     {
@@ -59,6 +46,7 @@ class UserController extends Controller
             $relations[] = 'freelancerProfileUpdateRequest';
         }
         $user->load($relations);
+
         return $this->returnJsonResponse(
             data: $this->transformModel($user, new UserTransformer())['data']
         );
@@ -67,8 +55,6 @@ class UserController extends Controller
     /**
      * Update User Profile
      *
-     * @param UpdateRequest $request
-     * @return JsonResponse
      * @throws Exception
      */
     public function update(UpdateRequest $request): JsonResponse
@@ -76,53 +62,46 @@ class UserController extends Controller
         if (UserTypeEnum::FREELANCER === Auth::user()->user_type) {
             $this->freelancerProfileUpdateRequestService->updateOrCreateProfileUpdateRequest(Auth::user(), $request->validated());
 
-            return $this->returnJsonResponse("Request Submitted, We will review and notify you.");
+            return $this->returnJsonResponse('Request Submitted, We will review and notify you.');
         }
         $this->service->updateUser($request->validated(), Auth::id());
 
-        return $this->returnJsonResponse("Profile Updated Successfully");
+        return $this->returnJsonResponse('Profile Updated Successfully');
     }
 
     /**
      * Update Password
-     *
-     * @param UpdatePasswordRequest $request
-     * @return JsonResponse
      */
     public function updatePassword(UpdatePasswordRequest $request): JsonResponse
     {
         $this->service->update(Auth::id(), ['password' => Hash::make($request->validated()['new_password'])]);
 
-        return $this->returnJsonResponse("Password Updated Successfully");
+        return $this->returnJsonResponse('Password Updated Successfully');
     }
 
     /**
      * Temporary Disabled
-     *
-     * @param DisableRequest $request
-     * @return JsonResponse
      */
     public function temporaryDisabled(DisableRequest $request): JsonResponse
     {
         $user = $request->user();
         if ($user && UserTypeEnum::FREELANCER === $user?->user_type) {
-            $user->temporary_disabled = (bool)$request->validated()['temporary_disabled'];
+            $user->temporary_disabled = (bool) $request->validated()['temporary_disabled'];
             $user->save();
         }
+
         return $this->returnJsonResponse();
     }
 
     /**
      * Update FCM Token
-     *
-     * @param FcmTokenRequest $request
-     * @return JsonResponse
      */
     public function updateFcmToken(FcmTokenRequest $request): JsonResponse
     {
         $user = $request->user();
         $user->fcm_token = $request->validated()['fcm_token'];
         $user->save();
+
         return $this->returnJsonResponse();
     }
 }

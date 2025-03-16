@@ -22,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request) => route('admin.dashboard'));
         $middleware->redirectGuestsTo(fn (Request $request) => route('admin.login'));
         $middleware->validateCsrfTokens(except: [
-            'auto-deploy'
+            'auto-deploy',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -39,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (ValidationException $e, Request $request) {
             if ($request->is('api/*') || $request->ajax()) {
                 $errors = array_map(fn ($ers) => $ers[0], $e->errors());
+
                 return response()->json([
                     'success' => false,
                     'errors' => $errors,
@@ -61,10 +62,11 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*') || $request->ajax()) {
                 $status = 422 === $e->getCode() ? 422 : 500;
                 $message = $e->getMessage();
-                if ("This action is unauthorized." === $e->getMessage()) {
+                if ('This action is unauthorized.' === $e->getMessage()) {
                     $status = 403;
                     $message = 'Your are not allowed to access this or perform this action';
                 }
+
                 return response()->json([
                     'success' => false,
                     'errors' => [$message],

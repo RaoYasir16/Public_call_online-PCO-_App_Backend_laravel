@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\Freelancer\RequestStatusEnum;
+use App\Jobs\GenerateNotification;
 use App\Models\FreelancerProfileUpdateRequest;
 use App\Models\User;
 use App\Repositories\FreelancerProfileUpdateRequestRepository;
@@ -13,30 +14,17 @@ use Illuminate\Support\Facades\Storage;
 class FreelancerProfileUpdateRequestService extends BaseService
 {
     /**
-     * @var UserService $userService
-     */
-    private UserService $userService;
-
-    /**
      * Constructor
-     *
-     * @param FreelancerProfileUpdateRequestRepository $baseRepository
-     * @param UserService $userService
      */
     public function __construct(
         FreelancerProfileUpdateRequestRepository $baseRepository,
-        UserService                              $userService
     ) {
         parent::__construct($baseRepository);
-        $this->userService = $userService;
     }
 
     /**
      * Create New Profile Update Request or update the pending one
      *
-     * @param User $user
-     * @param array $data
-     * @return void
      * @throws Exception
      */
     public function updateOrCreateProfileUpdateRequest(User $user, array $data): void
@@ -64,16 +52,24 @@ class FreelancerProfileUpdateRequestService extends BaseService
             if ( ! count($validData)) {
                 throw new Exception('Invalid Data provided', 422);
             }
+            $oldImagePath = $exitingPendingRequest->data['profile_picture'] ?? '';
             $mergedData = array_replace($exitingPendingRequest->data, $validData);
             $this->update($exitingPendingRequest->id, ['data' => $mergedData]);
+            if ($oldImagePath && Storage::disk('public')->exists($oldImagePath)) {
+                Storage::disk('public')->delete($oldImagePath);
+            }
         } else {
             $this->create([
                 'user_id' => $user->id,
                 'status' => RequestStatusEnum::PENDING,
-                'data' => $data
+                'data' => $data,
             ]);
         }
-        // TODO::Generate Notification for Admin
+        // Generate Notification for Admin
+        GenerateNotification::dispatch(
+            'Freelancer Profile Update Request',
+            'Freelancer ' . $user->freelancer_id . ' - ' . $user->name . ' has requested for profile update',
+        );
     }
 
     /**
@@ -82,16 +78,17 @@ class FreelancerProfileUpdateRequestService extends BaseService
     public function adminUpdateRequest(string $requestId, array $data): void
     {
         $updateRequest = $this->findOrFail($requestId);
+        $oldImagePath = '';
         try {
             DB::beginTransaction();
             if (RequestStatusEnum::APPROVED === $updateRequest->status) {
-                throw  new Exception('Request already approved', 422);
+                throw new Exception('Request already approved', 422);
             }
 
             if (RequestStatusEnum::APPROVED->value === $data['status']) {
                 $dataToUpdate = $updateRequest->data;
                 $user = $updateRequest->user();
-                $oldImagePath = "";
+                $oldImagePath = '';
                 $userPayload = [];
 
                 $freelancerDetailsPayload = [];
