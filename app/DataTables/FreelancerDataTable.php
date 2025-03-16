@@ -88,7 +88,11 @@ class FreelancerDataTable extends DataTable
         return 'freelancers_' . date('YmdHis');
     }
 
-    private function basicDetails($query)
+    /**
+     * @param $query
+     * @return string
+     */
+    private function basicDetails($query): string
     {
         return "
                 <div class='d-flex align-items-center'>

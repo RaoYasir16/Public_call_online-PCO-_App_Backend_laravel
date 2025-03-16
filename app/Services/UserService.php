@@ -162,6 +162,9 @@ class UserService extends BaseService
      */
     public function updateUser($data, $userId): ?Model
     {
+        $user = $this->findOrFail($userId);
+        $oldImagePath = "";
+
         if (empty($data['name'])) {
             unset($data['name']);
         }
@@ -179,14 +182,19 @@ class UserService extends BaseService
 
         }
         if ( ! empty($data['image'])) {
-            // TODO::Remove old image
             $data['profile_picture'] = Storage::disk('public')->put(User::PROFILE_PICTURE_STORAGE_DIRECTORY, $data['image']);
             unset($data['image']);
+            $oldImagePath = $user->profile_picture;
         } else {
             unset($data['profile_picture'], $data['image']);
-
         }
-        return $this->update($userId, $data);
+
+        $user = $this->update($user->id, $data);
+
+        if ($oldImagePath && Storage::disk('public')->exists($oldImagePath)) {
+            Storage::disk('public')->delete($oldImagePath);
+        }
+        return $user;
     }
 
     /**

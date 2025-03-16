@@ -21,3 +21,15 @@
 @if (!empty($query->data['whatsapp_number']))
     <div><b>Whatsapp #:</b> {{ $query->data['whatsapp_number'] }}</div>
 @endif
+
+@if (!empty($query->data['profile_picture']))
+    <div class="d-flex align-items-center"><b>Profile Picture:</b>
+        <a target="_blank" href="{{ \Illuminate\Support\Facades\Storage::url($query->data['profile_picture']) }}">
+            <div class="avatar avatar-lg me-2">
+                <img loading="lazy"
+                     src="{{ \Illuminate\Support\Facades\Storage::url($query->data['profile_picture']) }}"
+                     alt="Avatar" class="rounded-circle"/>
+            </div>
+        </a>
+    </div>
+@endif

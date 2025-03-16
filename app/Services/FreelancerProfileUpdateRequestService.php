@@ -90,6 +90,8 @@ class FreelancerProfileUpdateRequestService extends BaseService
 
             if (RequestStatusEnum::APPROVED->value === $data['status']) {
                 $dataToUpdate = $updateRequest->data;
+                $user = $updateRequest->user();
+                $oldImagePath = "";
                 $userPayload = [];
 
                 $freelancerDetailsPayload = [];
@@ -105,7 +107,17 @@ class FreelancerProfileUpdateRequestService extends BaseService
                     $userPayload['phone'] = $dataToUpdate['phone'];
                 }
                 if (isset($dataToUpdate['image'])) {
-                    $userPayload['profile_picture'] = $dataToUpdate['image'];
+                    // Get the old image path before updating
+                    $oldImagePath = $user->profile_picture;
+
+                    // Store the new image
+                    $newImagePath = Storage::disk('public')->putFile(
+                        User::PROFILE_PICTURE_STORAGE_DIRECTORY,
+                        $dataToUpdate['image']
+                    );
+
+                    // Update user payload with new path
+                    $userPayload['profile_picture'] = $newImagePath;
                 }
                 if (isset($dataToUpdate['country_id'])) {
                     $userPayload['country_id'] = $dataToUpdate['country_id'];
@@ -124,7 +136,7 @@ class FreelancerProfileUpdateRequestService extends BaseService
                 if (isset($dataToUpdate['whatsapp_number'])) {
                     $freelancerDetailsPayload['whatsapp_number'] = $dataToUpdate['whatsapp_number'];
                 }
-                $user = $updateRequest->user();
+
                 if ( ! empty($userPayload)) {
                     $user->update($userPayload);
                 }
@@ -133,6 +145,11 @@ class FreelancerProfileUpdateRequestService extends BaseService
                 }
             }
             $this->update($updateRequest->id, $data);
+
+            // Delete old image after successful upload
+            if ($oldImagePath && Storage::disk('public')->exists($oldImagePath)) {
+                Storage::disk('public')->delete($oldImagePath);
+            }
 
             DB::commit();
         } catch (Exception $exception) {

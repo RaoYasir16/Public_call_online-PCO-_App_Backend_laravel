@@ -27,7 +27,8 @@ class FreelancerUpdateRequestDataTable extends DataTable
             ->editColumn('status', fn ($query) => "<div class='badge {$query->status->color()}'>{$query->status->label()}</div>")
             ->addColumn('details', fn ($query) => view('admin.freelancer-update-requests.details', compact('query')))
             ->addColumn('action', fn ($query) => RequestStatusEnum::APPROVED !== $query->status ? view('admin.freelancer-update-requests.action') : '')
-            ->rawColumns(['action', 'status', 'details'])
+            ->addColumn('freelancer', fn ($query) => $this->basicDetails($query->user))
+            ->rawColumns(['action', 'status', 'details', 'freelancer'])
             ->setRowId('id');
     }
 
@@ -38,6 +39,7 @@ class FreelancerUpdateRequestDataTable extends DataTable
     {
         return $model->newQuery()
             ->with(['user'])
+            ->where('status', '!=', RequestStatusEnum::APPROVED)
             ->orderBy('id', 'DESC');
     }
 
@@ -61,10 +63,8 @@ class FreelancerUpdateRequestDataTable extends DataTable
     public function getColumns(): array
     {
         return [
-            Column::computed('id', 'Request #'),
-            Column::computed('user.name', 'Name'),
-            Column::computed('user.phone', 'phone'),
-            Column::computed('user.email', 'email'),
+            Column::computed('id', '#'),
+            Column::computed('freelancer', 'Freelancer'),
             Column::computed('details', 'New Details')->width('25%'),
             Column::computed('status'),
             Column::computed('created_at', 'Requested At'),
@@ -83,5 +83,25 @@ class FreelancerUpdateRequestDataTable extends DataTable
     protected function filename(): string
     {
         return 'freelancers_update_requests_' . date('YmdHis');
+    }
+
+    /**
+     * @param $query
+     * @return string
+     */
+    private function basicDetails($query): string
+    {
+        return "
+                <div class='d-flex align-items-center'>
+                    <div class='avatar avatar-lg me-2'>
+                        <img loading='lazy' src='{$query->profile_picture_url}' alt='Avatar' class='rounded-circle' />
+                    </div>
+                    <div>
+                        <p class='mb-0'><b>ID: </b> {$query->freelancer_id}</p>
+                        <p class='mb-0'><b>Name: </b> {$query->name}</p>
+                        <p class='mb-0'><b>Phone: </b> {$query->phone}</p>
+                        <p class='mb-0'><b>Email: </b> {$query->email}</p>
+                    </div>
+                </div>";
     }
 }
