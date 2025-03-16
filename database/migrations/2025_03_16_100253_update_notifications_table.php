@@ -11,7 +11,8 @@ return new class () extends Migration {
     public function up(): void
     {
         Schema::table('notifications', function (Blueprint $table): void {
-
+            // Drop existing foreign key constraint
+            $table->dropForeign(['user_id']);
 
             // Modify the column to be nullable
             $table->unsignedBigInteger('user_id')
