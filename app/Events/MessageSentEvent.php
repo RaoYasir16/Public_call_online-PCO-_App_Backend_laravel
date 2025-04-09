@@ -43,9 +43,8 @@ class MessageSentEvent implements ShouldBroadcastNow
      */
     public function broadcastAs(): string
     {
-        return 'message.sent';
 
-        // return 'new-message';
+        return 'new-message';
     }
 
     /**
