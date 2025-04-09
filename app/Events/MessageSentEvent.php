@@ -33,7 +33,8 @@ class MessageSentEvent implements ShouldBroadcastNow
      */
     public function broadcastOn()
     {
-        return new PrivateChannel('chat.' . $this->message->chat_id);
+        return ['chat.' . $this->message->chat_id];
+        // return new PrivateChannel('chat.' . $this->message->chat_id);
 
     }
 
