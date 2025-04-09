@@ -109,9 +109,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Illuminate\Support\Facades\Broadcast::routes(['middleware' => ['auth:sanctum']]);
 
     Route::post('/pusher/auth', function (Illuminate\Http\Request $request) {
-        if ( ! auth()->check()) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
+        // if ( ! auth()->check()) {
+        //     return response()->json(['message' => 'Unauthorized'], 403);
+        // }
 
         return Illuminate\Support\Facades\Broadcast::auth($request);
     });

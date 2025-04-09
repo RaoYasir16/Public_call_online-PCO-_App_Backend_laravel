@@ -7,6 +7,7 @@ use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Broadcasting\PrivateChannel;
 
 class MessageSentEvent implements ShouldBroadcastNow
 {
@@ -30,9 +31,10 @@ class MessageSentEvent implements ShouldBroadcastNow
     /**
      * @return string[]
      */
-    public function broadcastOn(): array
+    public function broadcastOn()
     {
-        return ['chat.' . $this->message->chat_id];
+        return new PrivateChannel('chat.' . $this->message->chat_id);
+
     }
 
     /**
@@ -40,7 +42,9 @@ class MessageSentEvent implements ShouldBroadcastNow
      */
     public function broadcastAs(): string
     {
-        return 'new-message';
+        return 'message.sent';
+
+        // return 'new-message';
     }
 
     /**
