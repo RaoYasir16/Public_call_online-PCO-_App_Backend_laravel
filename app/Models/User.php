@@ -27,7 +27,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use SoftDeletes;
 
     // Storage Directories
-    public const PROFILE_PICTURE_STORAGE_DIRECTORY = "profile-pictures";
+    public const PROFILE_PICTURE_STORAGE_DIRECTORY = 'profile-pictures';
 
     /**
      * The attributes that are mass assignable.
@@ -68,21 +68,18 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Get Profile Picture Url
-     *
-     * @return string
      */
     public function getProfilePictureUrlAttribute(): string
     {
         if (Storage::disk('public')->exists($this->profile_picture)) {
             return asset(Storage::disk('public')->url($this->profile_picture));
         }
+
         return asset('assets/admin/img/avatars/no-avatar.png');
     }
 
     /**
      * A user has one freelancer request.
-     *
-     * @return HasOne
      */
     public function freelancerRegistrationRequest(): HasOne
     {
@@ -101,8 +98,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Freelancer Bookings Relation
-     *
-     * @return HasMany
      */
     public function freelancerBookings(): HasMany
     {
@@ -111,8 +106,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Get Freelancer Current Status
-     *
-     * @return string
      */
     public function getFreelancerCurrentStatusAttribute(): string
     {
@@ -122,7 +115,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $timeZone = $this->country->timezones[0]['zoneName'];
         $currentDate = now()->setTimezone($timeZone)->toDateString();
-        $hour = (int)now()->setTimezone($timeZone)->format('H');
+        $hour = (int) now()->setTimezone($timeZone)->format('H');
 
         // Determine the current time slot
         $currentSlot = ($hour >= 6 && $hour < 12) ? 'morning'
@@ -140,11 +133,8 @@ class User extends Authenticatable implements MustVerifyEmail
             ->exists() ? 'busy' : 'available';
     }
 
-
     /**
      * User Bookings Relation
-     *
-     * @return HasMany
      */
     public function userBookings(): HasMany
     {
@@ -153,8 +143,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Relation with User Location
-     *
-     * @return HasOne
      */
     public function location(): HasOne
     {
@@ -163,8 +151,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Relation with Freelancer Detail
-     *
-     * @return HasOne
      */
     public function freelancerDetail(): HasOne
     {
@@ -173,8 +159,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Relation with Country
-     *
-     * @return BelongsTo
      */
     public function country(): BelongsTo
     {
@@ -183,8 +167,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Relation with City
-     *
-     * @return BelongsTo
      */
     public function city(): BelongsTo
     {
@@ -193,8 +175,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Relation with portfolio
-     *
-     * @return HasMany
      */
     public function portfolio(): HasMany
     {
@@ -203,8 +183,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Relationship with Reviews Gotten
-     *
-     * @return HasMany
      */
     public function reviews(): HasMany
     {
@@ -213,8 +191,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Relationship with freelancer profile update request
-     *
-     * @return HasMany
      */
     public function freelancerProfileUpdateRequest(): HasMany
     {
@@ -223,12 +199,10 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Generate Freelancer Id
-     *
-     * @return string
      */
     public function getFreelancerIdAttribute(): string
     {
-        return "PCO-F-" . str_pad((string)$this->id, 4, '0', STR_PAD_LEFT);
+        return 'PCO-F-' . str_pad((string) $this->id, 4, '0', STR_PAD_LEFT);
     }
 
     /**

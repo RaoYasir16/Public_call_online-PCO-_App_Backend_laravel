@@ -18,7 +18,7 @@ class FreelancerDataTable extends DataTable
     /**
      * Build the DataTable class.
      *
-     * @param QueryBuilder $query Results from query() method.
+     * @param  QueryBuilder  $query  Results from query() method.
      */
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
@@ -40,7 +40,7 @@ class FreelancerDataTable extends DataTable
     public function query(User $model): QueryBuilder
     {
         return $model->newQuery()
-            ->with(['freelancerDetail.category'])
+            ->with(['freelancerDetail.category', 'country', 'city'])
             ->where('user_type', UserTypeEnum::FREELANCER)
             ->orderBy('created_at', 'DESC');
     }
@@ -65,7 +65,7 @@ class FreelancerDataTable extends DataTable
     public function getColumns(): array
     {
         return [
-            Column::computed('basic_details')->addClass('d-flex')->searchable(true),
+            Column::computed('basic_details')->addClass('d-flex'),
             Column::computed('contact'),
             Column::computed('freelancer_detail.category.name')->title('Category'),
             Column::computed('avg_rating'),
@@ -88,10 +88,6 @@ class FreelancerDataTable extends DataTable
         return 'freelancers_' . date('YmdHis');
     }
 
-    /**
-     * @param $query
-     * @return string
-     */
     private function basicDetails($query): string
     {
         return "
@@ -102,6 +98,8 @@ class FreelancerDataTable extends DataTable
                     <div>
                         <p class='mb-0'><b>ID: </b> {$query->freelancer_id}</p>
                         <p class='mb-0'><b>Name: </b> {$query->name}</p>
+                        <p class='mb-0'><b>Country: </b> {$query->country?->name}</p>
+                        <p class='mb-0'><b>City: </b> {$query->city?->name}</p>
                     </div>
                 </div>";
     }

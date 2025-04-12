@@ -4,6 +4,23 @@
 <form id="modalForm" class="row g-3" action="{{ $actionRoute }}" method="POST">
     @csrf
     @method($actionMethod)
+    <div class="col-md-6">
+        @include('admin.partials.selects.select-field', [
+            'name' => 'country_id',
+            'value' => isset($item) ? $item->country_id : '',
+            'label' => 'Country',
+            'required' => true,
+            'options' => $countries
+        ])
+    </div>
+    <div class="col-md-6">
+        @include('admin.partials.inputs.input-field', [
+            'name' => 'name',
+            'value' => isset($item) ? $item->name : '',
+            'label' => 'City',
+            'required' => true
+        ])
+    </div>
     <div class="col-12 col-md-12">
         @include('admin.partials.inputs.input-field', [
             'name' => 'name',

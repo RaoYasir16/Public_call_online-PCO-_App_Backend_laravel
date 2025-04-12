@@ -15,15 +15,10 @@ use Illuminate\Support\Facades\Storage;
 
 class CustomerController extends Controller
 {
-    /**
-     * @var UserService $service
-     */
     private UserService $service;
 
     /**
      * Constructor
-     *
-     * @param UserService $service
      */
     public function __construct(UserService $service)
     {
@@ -40,6 +35,7 @@ class CustomerController extends Controller
 
     /**
      * Show the form for creating a new resource.
+     *
      * @return JsonResponse|void
      */
     public function create()
@@ -47,10 +43,10 @@ class CustomerController extends Controller
         if (request()->ajax()) {
             return $this->returnJsonResponse(data: ['data' => [
                 'html' => view('admin.customers.form')
-                    ->with('title', "Create New")
+                    ->with('title', 'Create New')
                     ->with('actionRoute', route('admin.customers.store'))
                     ->with('actionMethod', 'POST')
-                    ->render()
+                    ->render(),
             ]]);
         }
         abort(404);
@@ -59,7 +55,6 @@ class CustomerController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param CustomerRequest $request
      * @return JsonResponse|void
      */
     public function store(CustomerRequest $request)
@@ -71,6 +66,7 @@ class CustomerController extends Controller
             $validatedData['status'] = UserStatus::ACTIVE;
             $validatedData['profile_picture'] = Storage::disk('public')->put(User::PROFILE_PICTURE_STORAGE_DIRECTORY, $validatedData['profile_picture']);
             $this->service->create($validatedData);
+
             return $this->returnJsonResponse('New Record Created Successfully');
         }
         abort(404);
@@ -87,28 +83,26 @@ class CustomerController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param string $id
      * @return JsonResponse|void
      */
     public function edit(string $id)
     {
         if (request()->ajax()) {
             $item = $this->service->findOrFail($id);
+
             return $this->returnJsonResponse(data: ['data' => [
                 'html' => view('admin.customers.form')
-                    ->with('title', "Edit")
+                    ->with('title', 'Edit')
                     ->with('item', $item)
                     ->with('actionRoute', route('admin.customers.update', $item->id))
                     ->with('actionMethod', 'PATCH')
-                    ->render()
+                    ->render(),
             ]]);
         }
         abort(404);
     }
 
     /**
-     * @param CustomerRequest $request
-     * @param string $id
      * @return JsonResponse|void
      */
     public function update(CustomerRequest $request, string $id)
@@ -126,6 +120,7 @@ class CustomerController extends Controller
                 unset($validatedData['profile_picture']);
             }
             $this->service->update($id, $validatedData);
+
             return $this->returnJsonResponse('Record Updated Successfully');
         }
         abort(404);
@@ -138,6 +133,7 @@ class CustomerController extends Controller
     {
         if (request()->ajax()) {
             $this->service->delete($id);
+
             return $this->returnJsonResponse('Record Updated Successfully');
         }
         abort(404);

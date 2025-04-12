@@ -75,6 +75,7 @@
         const MODAL_FORM = "#modalForm"
         const DATATABLE = '#freelancers-table'
         const CSRF_TOKEN = '{{ csrf_token() }}'
+        const COUNTRY_SELECT_FIELD = "select[name='country_id']"
 
         $(document).ready(() => {
             // Load create form
@@ -146,6 +147,12 @@
                         })
                     }
                 });
+            })
+
+            // Load Cities
+            $(document).on('change', COUNTRY_SELECT_FIELD, async (event) => {
+                let countryId = $(event.target).
+                alert(countryId)
             })
         })
     </script>

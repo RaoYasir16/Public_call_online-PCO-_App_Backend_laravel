@@ -8,6 +8,7 @@ use App\Enums\User\UserTypeEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FreelancerRequest;
 use App\Models\User;
+use App\Services\CountryService;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
@@ -15,19 +16,16 @@ use Illuminate\Support\Facades\Storage;
 
 class FreelancerController extends Controller
 {
-    /**
-     * @var UserService $service
-     */
     private UserService $service;
+    private CountryService $countryService;
 
     /**
      * Constructor
-     *
-     * @param UserService $service
      */
-    public function __construct(UserService $service)
+    public function __construct(UserService $service, CountryService $countryService)
     {
         $this->service = $service;
+        $this->countryService = $countryService;
     }
 
     /**
@@ -40,17 +38,21 @@ class FreelancerController extends Controller
 
     /**
      * Show the form for creating a new resource.
+     *
      * @return JsonResponse|void
      */
     public function create()
     {
         if (request()->ajax()) {
+            $countries = $this->countryService->all()->pluck('name', 'id');
+
             return $this->returnJsonResponse(data: ['data' => [
                 'html' => view('admin.freelancers.form')
-                    ->with('title', "Create New")
+                    ->with('title', 'Create New')
                     ->with('actionRoute', route('admin.freelancers.store'))
                     ->with('actionMethod', 'POST')
-                    ->render()
+                    ->with('countries', $countries)
+                    ->render(),
             ]]);
         }
         abort(404);
@@ -59,7 +61,6 @@ class FreelancerController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param FreelancerRequest $request
      * @return JsonResponse|void
      */
     public function store(FreelancerRequest $request)
@@ -71,6 +72,7 @@ class FreelancerController extends Controller
             $validatedData['status'] = UserStatus::ACTIVE;
             $validatedData['profile_picture'] = Storage::disk('public')->put(User::PROFILE_PICTURE_STORAGE_DIRECTORY, $validatedData['profile_picture']);
             $this->service->create($validatedData);
+
             return $this->returnJsonResponse('New Record Created Successfully');
         }
         abort(404);
@@ -87,28 +89,28 @@ class FreelancerController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param string $id
      * @return JsonResponse|void
      */
     public function edit(string $id)
     {
         if (request()->ajax()) {
             $item = $this->service->findOrFail($id);
+            $countries = $this->countryService->all()->pluck(['id', 'name']);
+            dd($countries);
+
             return $this->returnJsonResponse(data: ['data' => [
                 'html' => view('admin.freelancers.form')
-                    ->with('title', "Edit")
+                    ->with('title', 'Edit')
                     ->with('item', $item)
                     ->with('actionRoute', route('admin.freelancers.update', $item->id))
                     ->with('actionMethod', 'PATCH')
-                    ->render()
+                    ->render(),
             ]]);
         }
         abort(404);
     }
 
     /**
-     * @param FreelancerRequest $request
-     * @param string $id
      * @return JsonResponse|void
      */
     public function update(FreelancerRequest $request, string $id)
@@ -126,6 +128,7 @@ class FreelancerController extends Controller
                 unset($validatedData['profile_picture']);
             }
             $this->service->update($id, $validatedData);
+
             return $this->returnJsonResponse('Record Updated Successfully');
         }
         abort(404);
@@ -138,6 +141,7 @@ class FreelancerController extends Controller
     {
         if (request()->ajax()) {
             $this->service->delete($id);
+
             return $this->returnJsonResponse('Record Updated Successfully');
         }
         abort(404);
