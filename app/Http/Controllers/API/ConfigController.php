@@ -12,15 +12,10 @@ class ConfigController extends Controller
 {
     use TransformData;
 
-    /**
-     * @var SystemSettingService $service
-     */
     private SystemSettingService $service;
 
     /**
      * Constructor
-     *
-     * @param SystemSettingService $service
      */
     public function __construct(SystemSettingService $service)
     {
@@ -31,7 +26,6 @@ class ConfigController extends Controller
      * Config
      *
      * @unauthenticated
-     * @return JsonResponse
      */
     public function index(): JsonResponse
     {
@@ -44,14 +38,21 @@ class ConfigController extends Controller
             } elseif (SystemSettingEnum::COMPANY_LOGO === $case) {
                 $value = $config?->company_logo_url;
             } elseif (SystemSettingEnum::MAINTENANCE_MODE === $case) {
-                $value = (bool)$config?->value;
+                $value = (bool) $config?->value;
             } else {
                 $value = $config?->value ?? $case->name;
             }
             $configs[$case->value] = $value;
         }
+
+        $configs['pusher'] = [
+            'pusher_app_id' => config('broadcasting.connections.pusher.app_id'),
+            'pusher_app_key' => config('broadcasting.connections.pusher.key'),
+            'pusher_app_secret' => config('broadcasting.connections.pusher.secret'),
+        ];
+
         return $this->returnJsonResponse(
-            data:  $configs
+            data: $configs
         );
     }
 }
