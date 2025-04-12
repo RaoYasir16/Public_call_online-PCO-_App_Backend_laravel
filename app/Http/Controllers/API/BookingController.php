@@ -19,14 +19,8 @@ class BookingController extends Controller
 {
     use TransformData;
 
-    /**
-     * @var BookingService $service
-     */
     private BookingService $service;
 
-    /**
-     * @param BookingService $service
-     */
     public function __construct(BookingService $service)
     {
         $this->service = $service;
@@ -34,9 +28,6 @@ class BookingController extends Controller
 
     /**
      * User's Bookings
-     *
-     * @param BookingRequest $request
-     * @return JsonResponse
      */
     public function index(BookingRequest $request): JsonResponse
     {
@@ -65,30 +56,25 @@ class BookingController extends Controller
 
     /**
      * Booking Details
-     *
-     * @param int $id
-     * @return JsonResponse
      */
     public function show(int $id = 0): JsonResponse
     {
         $booking = $this->service->findOrFail($id, ['user', 'freelancer', 'reviews', 'address']);
+
         return $this->returnJsonResponse(
             data: $this->transformModel($booking, BookingTransformer::class)['data'] ?? [],
             onlyData: true
         );
     }
 
-
     /**
      * Create New Booking
-     *
-     * @param CreateRequest $request
-     * @return JsonResponse
      */
     public function create(CreateRequest $request): JsonResponse
     {
         $booking = $this->service->createBooking($request->validated(), Auth::id());
         $booking->load('address');
+
         return $this->returnJsonResponse(
             data: $this->transformModel($booking, BookingTransformer::class)['data'] ?? [],
             onlyData: true
@@ -98,22 +84,19 @@ class BookingController extends Controller
     /**
      * Delete Attachment
      *
-     * @param DeleteAttachmentRequest $request
-     * @return JsonResponse
      * @throws Exception
      */
     public function deleteAttachment(DeleteAttachmentRequest $request): JsonResponse
     {
         $validatedData = $request->validated();
         $this->service->deleteAttachment($validatedData['booking_id'], Auth::id(), $validatedData['attachment_name']);
-        return $this->returnJsonResponse(message: "Attachment Removed successfully");
+
+        return $this->returnJsonResponse(message: 'Attachment Removed successfully');
     }
 
     /**
      * Update Appointment
      *
-     * @param UpdateRequest $request
-     * @return JsonResponse
      * @throws Exception
      */
     public function update(UpdateRequest $request): JsonResponse

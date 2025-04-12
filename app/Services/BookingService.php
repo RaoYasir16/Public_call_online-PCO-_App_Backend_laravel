@@ -15,19 +15,12 @@ class BookingService extends BaseService
 {
     /**
      * Constructor
-     *
-     * @param BookingRepository $baseRepository
      */
     public function __construct(BookingRepository $baseRepository)
     {
         parent::__construct($baseRepository);
     }
 
-    /**
-     * @param array $data
-     * @param int $userId
-     * @return Model|null
-     */
     public function createBooking(array $data, int $userId): ?Model
     {
         $data['user_id'] = $userId;
@@ -48,9 +41,9 @@ class BookingService extends BaseService
         }
 
         GenerateNotification::dispatch(
+            'New Booking Request',
+            $booking->user->name . ' has requested for a new booking',
             $data['freelancer_id'],
-            "New Booking Request",
-            $booking->user->name . " has requested for a new booking",
         );
 
         return $booking;
@@ -77,9 +70,6 @@ class BookingService extends BaseService
     /**
      * Update Booking
      *
-     * @param int $userId
-     * @param array $data
-     * @return Model|null
      * @throws Exception
      */
     public function updateBooking(int $userId, array $data): ?Model
@@ -136,8 +126,8 @@ class BookingService extends BaseService
             throw $exception;
         }
 
-        $title = "Booking Updated";
-        $description = "Booking " . $booking->booking_id . " has been updated. Check your bookings for further details";
+        $title = 'Booking Updated';
+        $description = 'Booking ' . $booking->booking_id . ' has been updated. Check your bookings for further details';
         GenerateNotification::dispatch(
             $data['freelancer_id'],
             $title,
