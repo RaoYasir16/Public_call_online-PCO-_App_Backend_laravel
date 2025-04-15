@@ -5,9 +5,12 @@ namespace App\Jobs;
 use App\Models\Notification;
 use App\Models\User;
 use Exception;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
@@ -58,6 +61,11 @@ class GenerateNotification implements ShouldQueue
         }
     }
 
+    /**
+     * @return PromiseInterface|Response|void
+     *
+     * @throws ConnectionException
+     */
     public function sendPushNotification($fcmToken, $data)
     {
         $data = [
@@ -102,6 +110,9 @@ class GenerateNotification implements ShouldQueue
         }
     }
 
+    /**
+     * @throws ConnectionException
+     */
     public function getAccessToken($key): string
     {
         $jwtToken = [
