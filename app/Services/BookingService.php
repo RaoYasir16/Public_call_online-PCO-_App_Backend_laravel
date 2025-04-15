@@ -129,14 +129,14 @@ class BookingService extends BaseService
         $title = 'Booking Updated';
         $description = 'Booking ' . $booking->booking_id . ' has been updated. Check your bookings for further details';
         GenerateNotification::dispatch(
-            $data['freelancer_id'],
             $title,
-            $description
+            $description,
+            $booking->freelancer_id,
         );
         GenerateNotification::dispatch(
-            $userId,
             $title,
-            $description
+            $description,
+            $userId,
         );
 
         return $booking;
