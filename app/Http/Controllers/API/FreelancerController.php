@@ -41,6 +41,7 @@ class FreelancerController extends Controller
             ['user_type', '=', UserTypeEnum::FREELANCER->value],
             ['status', '=', UserStatus::ACTIVE->value],
             ['temporary_disabled', '=', false],
+            ['id', '!=', Auth::id()]
         ];
 
         $query = $this->service->repository->model->newQuery()->where($conditions);
