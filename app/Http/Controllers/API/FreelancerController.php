@@ -10,6 +10,7 @@ use App\Services\UserService;
 use App\Trait\TransformData;
 use App\Transformers\API\FreelancerTransformer;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 
 class FreelancerController extends Controller
 {
