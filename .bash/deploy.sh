@@ -55,7 +55,7 @@ fi
 
 # 3. Composer install
 log_message "Running: composer install"
-if composer install --ignore-platform-reqs --no-dev --no-interaction --prefer-dist --optimize-autoloader >> "$LOG_FILE" 2>&1; then
+if composer install --ignore-platform-reqs --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader >> "$LOG_FILE" 2>&1; then
     log_message "Composer install successful"
     COMPOSER_EXIT_CODE=0
 else
