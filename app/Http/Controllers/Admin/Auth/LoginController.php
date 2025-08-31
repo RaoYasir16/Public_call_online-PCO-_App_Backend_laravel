@@ -57,15 +57,30 @@ class LoginController extends Controller
         $remember = $request->filled('remember');
         $admin = Admin::query()->where('email', $credentials['email'])->first();
 
-        if ($admin && Hash::check($credentials['password'], $admin->password)) {
-            // Attempt to log in the admin
-            if (Auth::guard('admin')->loginUsingId($admin->id, $remember)) {
+        $errors = [];
 
-                return redirect()->route('admin.dashboard');
-            }
+        // Check if email exists
+        if (!$admin) {
+            $errors['email'] = 'The provided email does not exist.';
         }
 
-        return redirect()->back()->withInput()->withErrors(['email' => 'Invalid credentials']);
+        // Check if password is correct (only if email exists)
+        if ($admin && !Hash::check($credentials['password'], $admin->password)) {
+            $errors['password'] = 'The provided password is incorrect.';
+        }
+
+        // If there are errors, redirect back with them
+        if (!empty($errors)) {
+            return redirect()->back()->withInput()->withErrors($errors);
+        }
+
+        // Attempt to log in the admin
+        if (Auth::guard('admin')->loginUsingId($admin->id, $remember)) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        // If login fails for some other reason
+        return redirect()->back()->withInput()->withErrors(['email' => 'Login failed. Please try again.']);
     }
 
     /**

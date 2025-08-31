@@ -53,7 +53,7 @@ class UserService extends BaseService
      */
     public function attemptLogin($data): mixed
     {
-        if ( ! Auth::attempt($data)) {
+        if (! Auth::attempt($data)) {
             throw new AuthenticationException('Login Failed, Email or Password is incorrect');
         }
 
@@ -101,14 +101,22 @@ class UserService extends BaseService
             $response = $client->get("https://www.googleapis.com/oauth2/v3/userinfo?access_token={$data['token']}");
             $resData = json_decode($response->getBody(), true);
         } elseif ('apple' === $data['medium']) {
-            $appleLoginConfig = $this->systemSettingService->firstWhere(['key' => SystemSettingEnum::APPLE_LOGIN_CONFIG]);
+            $appleLoginConfig = $this->systemSettingService->firstWhere(['key' => SystemSettingEnum::APPLE_LOGIN_CONFIG])?->value;
+            $appleLoginConfig = json_decode($appleLoginConfig, true);
             $teamId = @$appleLoginConfig['team_id'];
-            $keyId = @$appleLoginConfig['key_id'];
+            $keyId = @$appleLoginConfig['key'];
             $sub = @$appleLoginConfig['client_id'];
             $aud = 'https://appleid.apple.com';
             $iat = strtotime('now');
             $exp = strtotime('+60days');
-            $keyContent = @file_get_contents('storage/app/public/apple-login/' . @$appleLoginConfig['service_file']);
+            $filePath = storage_path('app/public/' . $appleLoginConfig['service_file']);
+
+            // Verify file exists
+            if (!file_exists($filePath)) {
+                throw new \Exception("Apple key file not found: {$filePath}");
+            }
+
+            $keyContent = file_get_contents($filePath);
             $token = JWT::encode([
                 'iss' => $teamId,
                 'iat' => $iat,
@@ -140,7 +148,7 @@ class UserService extends BaseService
         // Fetch or create the user
         $user = $this->firstWhere(['email' => $resData['email']]);
 
-        if ( ! $user) {
+        if (! $user) {
             $user = $this->create([
                 'name' => implode('@', explode('@', $resData['email'], -1)),
                 'email' => $resData['email'],
@@ -179,9 +187,8 @@ class UserService extends BaseService
         }
         if (empty($data['country_id'])) {
             unset($data['country_id'], $data['city_id']);
-
         }
-        if ( ! empty($data['image'])) {
+        if (! empty($data['image'])) {
             $data['profile_picture'] = Storage::disk('public')->put(User::PROFILE_PICTURE_STORAGE_DIRECTORY, $data['image']);
             unset($data['image']);
             $oldImagePath = $user->profile_picture;
@@ -224,7 +231,7 @@ class UserService extends BaseService
      */
     public function verifyToken(array $data): void
     {
-        if ( ! DB::table('password_reset_tokens')
+        if (! DB::table('password_reset_tokens')
             ->where('token', $data['token'])
             ->where('email', $data['email'])->exists()) {
             throw new ValidationException('Invalid OTP, Please try again.');
@@ -240,7 +247,7 @@ class UserService extends BaseService
      */
     public function resetPassword(array $data): void
     {
-        if ( ! DB::table('password_reset_tokens')
+        if (! DB::table('password_reset_tokens')
             ->where('token', $data['token'])
             ->where('email', $data['email'])->exists()) {
             throw new ValidationException('OTP mismatch, Please try again.');

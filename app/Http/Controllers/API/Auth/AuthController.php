@@ -59,7 +59,11 @@ class AuthController extends Controller
      */
     public function socialLogin(SocialLoginRequest $request): JsonResponse
     {
-        $responseData['token'] = $this->service->socialLogin($request->validated());
+        try {
+            $responseData['token'] = $this->service->socialLogin($request->validated());
+        } catch (Exception $e) {
+            dd($e);
+        }
         return $this->returnJsonResponse('Login successful', $responseData);
     }
 
