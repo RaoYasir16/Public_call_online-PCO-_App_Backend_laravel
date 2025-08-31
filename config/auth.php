@@ -102,7 +102,7 @@ return [
             'throttle' => 60,
         ],
 
-        'admin' => [
+        'admins' => [
             'provider' => 'admins',
             'table' => 'password_reset_tokens',
             'expire' => 60,

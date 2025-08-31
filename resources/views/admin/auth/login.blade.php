@@ -31,7 +31,7 @@
                             <div class="mb-3 form-password-toggle">
                                 <div class="d-flex justify-content-between">
                                     <label class="form-label" for="password">Password</label>
-                                    <a href="#">
+                                    <a href="{{ route('admin.password.request') }}">
                                         <small>Forgot Password?</small>
                                     </a>
                                 </div>
@@ -59,7 +59,13 @@
                                 </div>
                             </div>
                             <div class="mb-3">
-                                <button class="btn btn-primary d-grid w-100" type="submit">Sign in</button>
+                                <button class="btn btn-primary d-grid w-100" type="submit" id="submitBtn">
+                                    <span class="btn-text">Sign in</span>
+                                    <span class="btn-loading d-none">
+                                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                        Signing in...
+                                    </span>
+                                </button>
                             </div>
                         </form>
                     </div>
@@ -69,3 +75,39 @@
         </div>
     </div>
 @endsection
+
+@push('pageJs')
+<script>
+    // Form submission with loading state
+    document.getElementById('formAuthentication').addEventListener('submit', function(e) {
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = submitBtn.querySelector('.btn-text');
+        const btnLoading = submitBtn.querySelector('.btn-loading');
+        
+        // Show loading state
+        submitBtn.disabled = true;
+        btnText.classList.add('d-none');
+        btnLoading.classList.remove('d-none');
+        
+        // Form will submit normally
+    });
+
+    // Password visibility toggle
+    document.querySelectorAll('.form-password-toggle .input-group-text').forEach(function(toggle) {
+        toggle.addEventListener('click', function() {
+            const input = this.previousElementSibling;
+            const icon = this.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('ti-eye-off');
+                icon.classList.add('ti-eye');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('ti-eye');
+                icon.classList.add('ti-eye-off');
+            }
+        });
+    });
+</script>
+@endpush
