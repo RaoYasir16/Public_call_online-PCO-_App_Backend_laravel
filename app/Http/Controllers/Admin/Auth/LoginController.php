@@ -60,23 +60,23 @@ class LoginController extends Controller
         $errors = [];
 
         // Check if email exists
-        if (!$admin) {
+        if ( ! $admin) {
             $errors['email'] = 'The provided email does not exist.';
         }
 
         // Check if password is correct (only if email exists)
-        if ($admin && !Hash::check($credentials['password'], $admin->password)) {
+        if ($admin && ! Hash::check($credentials['password'], $admin->password)) {
             $errors['password'] = 'The provided password is incorrect.';
         }
 
         // If there are errors, redirect back with them
-        if (!empty($errors)) {
+        if ( ! empty($errors)) {
             return redirect()->back()->withInput()->withErrors($errors);
         }
 
         // Attempt to log in the admin
         if (Auth::guard('admin')->loginUsingId($admin->id, $remember)) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('admin.dashboard')->with('success', 'Welcome back! You have been successfully logged in.');
         }
 
         // If login fails for some other reason
