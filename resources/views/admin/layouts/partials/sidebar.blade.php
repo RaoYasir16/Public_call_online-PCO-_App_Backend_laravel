@@ -130,5 +130,16 @@
                 </li>
             </ul>
         </li>
+
+        <!-- Profile Management -->
+        <li class="menu-header small text-uppercase">
+            <span class="menu-header-text">Profile Management</span>
+        </li>
+        <li class="menu-item {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}">
+            <a href="{{ route('admin.profile.show') }}" class="menu-link">
+                <i class="menu-icon tf-icons ti ti-user"></i>
+                <div>My Profile</div>
+            </a>
+        </li>
     </ul>
 </aside>

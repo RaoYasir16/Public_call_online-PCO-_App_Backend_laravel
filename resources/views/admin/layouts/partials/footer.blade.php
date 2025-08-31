@@ -8,7 +8,7 @@
                     document.write(new Date().getFullYear());
                 </script>
                 , Developed & Maintained By
-                <a href="#" target="_blank" class="footer-link text-primary fw-medium">Haroon Abid & Israr Ahmed</a>
+                <a href="https://techexcepted.com/" target="_blank" class="footer-link text-primary fw-medium">TechExcepted</a>
             </div>
         </div>
     </div>
