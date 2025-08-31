@@ -12,7 +12,7 @@
     <meta charset="utf-8"/>
     <meta
         name="viewport"
-        content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0"/>
+        content="width=device-width, initial-scale=1.0, user-scalable=yes, minimum-scale=0.5, maximum-scale=3.0"/>
 
     <title>{{ config('app.name') }}</title>
 
