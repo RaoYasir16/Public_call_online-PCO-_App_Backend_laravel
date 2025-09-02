@@ -87,7 +87,7 @@ class AdminNotificationController extends Controller
      * @param Request $request
      * @return JsonResponse JSON response with recent notifications
      */
-    public function getRecentNotifications(Request $request): string
+    public function getRecentNotifications(Request $request): JsonResponse
     {
         $limit = $request->get('limit', 5);
         $unreadOnly = $request->get('unread_only', false);
