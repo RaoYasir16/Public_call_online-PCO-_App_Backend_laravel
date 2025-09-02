@@ -70,10 +70,7 @@ class DashboardService
         // Recent activities from database
         $recentActivities = $this->getRecentActivities();
 
-        // Quick stats
-        $quickStats = $this->getQuickStats($currentMonth, $currentYear);
-
-        return compact('counters', 'monthlyData', 'revenueData', 'recentActivities', 'quickStats');
+        return compact('counters', 'monthlyData', 'revenueData', 'recentActivities');
     }
 
     /**
@@ -235,23 +232,5 @@ class DashboardService
         usort($activities, fn ($a, $b) => strtotime($b['time']) - strtotime($a['time']));
 
         return array_slice($activities, 0, 5); // Return top 5 activities
-    }
-
-    /**
-     * Get quick stats for dashboard
-     *
-     * @param int $currentMonth Current month
-     * @param int $currentYear Current year
-     * @return array Array of quick statistics
-     */
-    private function getQuickStats(int $currentMonth, int $currentYear): array
-    {
-        return [
-            'new_this_month' => $this->userService->allWhere([
-                ['created_at', '>=', Carbon::now()->startOfMonth()],
-                ['created_at', '<=', Carbon::now()->endOfMonth()]
-            ])->count(),
-            'pending_approvals' => $this->freelancerRequestService->allWhere([['status', '=', 'pending']])->count(),
-        ];
     }
 }
