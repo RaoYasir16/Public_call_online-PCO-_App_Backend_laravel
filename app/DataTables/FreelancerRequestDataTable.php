@@ -68,7 +68,8 @@ class FreelancerRequestDataTable extends DataTable
             ->minifiedAjax()
             ->dom(TablePartials::domStyle())
             ->selectStyleSingle()
-            ->buttons(TablePartials::buttonsList());
+            ->buttons(TablePartials::buttonsList())
+            ->orderBy(0, 'desc'); // Order by first column (user_name) descending
     }
 
     /**
@@ -77,32 +78,41 @@ class FreelancerRequestDataTable extends DataTable
     public function getColumns(): array
     {
         return [
-            Column::make('user_name', 'Name')
+            Column::make('user_name')
+                ->title('Name')
                 ->searchable(true)
                 ->orderable(true),
-            Column::make('user_phone', 'Phone')
+            Column::make('user_phone')
+                ->title('Phone')
                 ->searchable(true)
                 ->orderable(true),
-            Column::make('user_email', 'Email')
+            Column::make('user_email')
+                ->title('Email')
                 ->searchable(true)
                 ->orderable(true),
-            Column::make('category_name', 'Category')
+            Column::make('category_name')
+                ->title('Category')
                 ->searchable(true)
                 ->orderable(true),
-            Column::computed('details', 'Details')
+            Column::computed('details')
+                ->title('Details')
                 ->width('25%')
                 ->searchable(false)
                 ->orderable(false),
-            Column::make('status', 'Status')
+            Column::make('status')
+                ->title('Status')
                 ->searchable(true)
                 ->orderable(true),
-            Column::make('created_at', 'Requested At')
+            Column::make('created_at')
+                ->title('Requested At')
                 ->searchable(true)
                 ->orderable(true),
-            Column::make('updated_at', 'Last Updated')
+            Column::make('updated_at')
+                ->title('Last Updated')
                 ->searchable(true)
                 ->orderable(true),
             Column::computed('action')
+                ->title('Action')
                 ->exportable(false)
                 ->printable(false)
                 ->width(60)
