@@ -80,6 +80,7 @@ Route::middleware('auth:admin')->group(function (): void {
 
     // User Activity
     Route::get('/activities', [App\Http\Controllers\Admin\UserActivityController::class, '__invoke'])->name('activities');
+    Route::get('/activities/{id}', [App\Http\Controllers\Admin\UserActivityController::class, 'show'])->name('activities.show');
 
     Route::get("test", function (): void {
         $user = App\Models\User::query()->find(8);
