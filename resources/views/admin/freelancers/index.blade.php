@@ -25,7 +25,9 @@
         </div>
     </div>
     <div class="card p-3">
-        {{ $dataTable->table() }}
+        <div class="card-body">
+            {{ $dataTable->table() }}
+        </div>
     </div>
 
     <!-- Add New Address Modal -->
@@ -76,6 +78,8 @@
         const DATATABLE = '#freelancers-table'
         const CSRF_TOKEN = '{{ csrf_token() }}'
         const COUNTRY_SELECT_FIELD = "select[name='country_id']"
+        const CITY_SELECT_FIELD = "select[name='city_id']"
+        const CITIES_API_ROUTE = '{{ url('api/country/cities') }}'
 
         $(document).ready(() => {
             // Load create form
@@ -149,10 +153,47 @@
                 });
             })
 
-            // Load Cities
+            // Load Cities when country changes
             $(document).on('change', COUNTRY_SELECT_FIELD, async (event) => {
-                let countryId = $(event.target).
-                alert(countryId)
+                const countryId = $(event.target).val()
+                const citySelect = $(CITY_SELECT_FIELD)
+                console.log('Country changed to:', countryId) // Debug log
+                
+                if (countryId) {
+                    try {
+                        const response = await fetch(`${CITIES_API_ROUTE}?country_id=${countryId}`, {
+                            method: 'GET',
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json'
+                            }
+                        })
+                        
+                        const data = await response.json()
+                        console.log('Cities API Response:', data) // Debug log
+                        
+                        // Clear existing options
+                        citySelect.empty()
+                        citySelect.append('<option value="">Select City</option>')
+                        
+                        // Add new options - API returns data directly as array
+                        if (data && Array.isArray(data) && data.length > 0) {
+                            data.forEach(city => {
+                                citySelect.append(`<option value="${city.id}">${city.name}</option>`)
+                            })
+                        } else if (data.data && Array.isArray(data.data) && data.data.length > 0) {
+                            data.data.forEach(city => {
+                                citySelect.append(`<option value="${city.id}">${city.name}</option>`)
+                            })
+                        }
+                    } catch (error) {
+                        console.error('Error loading cities:', error)
+                    }
+                } else {
+                    // Clear cities if no country selected
+                    citySelect.empty()
+                    citySelect.append('<option value="">Select City</option>')
+                }
             })
         })
     </script>

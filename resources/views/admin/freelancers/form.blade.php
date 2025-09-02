@@ -1,7 +1,7 @@
 <div class="text-center mb-4">
     <h3 class="address-title mb-2">{{ $title ?? "Form Title" }}</h3>
 </div>
-<form id="modalForm" class="row g-3" action="{{ $actionRoute }}" method="POST">
+<form id="modalForm" class="row g-3" action="{{ $actionRoute }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method($actionMethod)
     <div class="col-md-6">
@@ -14,11 +14,12 @@
         ])
     </div>
     <div class="col-md-6">
-        @include('admin.partials.inputs.input-field', [
-            'name' => 'name',
-            'value' => isset($item) ? $item->name : '',
+        @include('admin.partials.selects.select-field', [
+            'name' => 'city_id',
+            'value' => isset($item) ? $item->city_id : '',
             'label' => 'City',
-            'required' => true
+            'required' => true,
+            'options' => $cities
         ])
     </div>
     <div class="col-12 col-md-12">

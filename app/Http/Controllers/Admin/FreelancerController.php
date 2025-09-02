@@ -8,6 +8,7 @@ use App\Enums\User\UserTypeEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FreelancerRequest;
 use App\Models\User;
+use App\Services\CityService;
 use App\Services\CountryService;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
@@ -18,14 +19,16 @@ class FreelancerController extends Controller
 {
     private UserService $service;
     private CountryService $countryService;
+    private CityService $cityService;
 
     /**
      * Constructor
      */
-    public function __construct(UserService $service, CountryService $countryService)
+    public function __construct(UserService $service, CountryService $countryService, CityService $cityService)
     {
         $this->service = $service;
         $this->countryService = $countryService;
+        $this->cityService = $cityService;
     }
 
     /**
@@ -45,6 +48,7 @@ class FreelancerController extends Controller
     {
         if (request()->ajax()) {
             $countries = $this->countryService->all()->pluck('name', 'id');
+            $cities = collect();
 
             return $this->returnJsonResponse(data: ['data' => [
                 'html' => view('admin.freelancers.form')
@@ -52,6 +56,7 @@ class FreelancerController extends Controller
                     ->with('actionRoute', route('admin.freelancers.store'))
                     ->with('actionMethod', 'POST')
                     ->with('countries', $countries)
+                    ->with('cities', $cities)
                     ->render(),
             ]]);
         }
@@ -95,8 +100,8 @@ class FreelancerController extends Controller
     {
         if (request()->ajax()) {
             $item = $this->service->findOrFail($id);
-            $countries = $this->countryService->all()->pluck(['id', 'name']);
-            dd($countries);
+            $countries = $this->countryService->all()->pluck('name', 'id');
+            $cities = $item->country_id ? $this->cityService->allWhere(['country_id' => $item->country_id])->pluck('name', 'id') : collect();
 
             return $this->returnJsonResponse(data: ['data' => [
                 'html' => view('admin.freelancers.form')
@@ -104,6 +109,8 @@ class FreelancerController extends Controller
                     ->with('item', $item)
                     ->with('actionRoute', route('admin.freelancers.update', $item->id))
                     ->with('actionMethod', 'PATCH')
+                    ->with('countries', $countries)
+                    ->with('cities', $cities)
                     ->render(),
             ]]);
         }
@@ -142,7 +149,7 @@ class FreelancerController extends Controller
         if (request()->ajax()) {
             $this->service->delete($id);
 
-            return $this->returnJsonResponse('Record Updated Successfully');
+            return $this->returnJsonResponse('Record Deleted Successfully');
         }
         abort(404);
     }

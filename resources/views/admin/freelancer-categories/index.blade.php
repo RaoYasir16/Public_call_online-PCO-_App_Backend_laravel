@@ -25,7 +25,9 @@
         </div>
     </div>
     <div class="card p-3">
-        {{ $dataTable->table() }}
+        <div class="card-body">
+            {{ $dataTable->table() }}
+        </div>
     </div>
 
     <!-- Add New Address Modal -->

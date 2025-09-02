@@ -45,7 +45,8 @@ class FreelancerDataTable extends DataTable
                         ->orWhere('users.email', 'like', "%{$keyword}%")
                         ->orWhere('users.phone', 'like', "%{$keyword}%")
                         ->orWhere('countries.name', 'like', "%{$keyword}%")
-                        ->orWhere('cities.name', 'like', "%{$keyword}%");
+                        ->orWhere('cities.name', 'like', "%{$keyword}%")
+                        ->orWhereRaw("CONCAT('PCO-F-', LPAD(users.id, 4, '0')) LIKE ?", ["%{$keyword}%"]);
                 });
             })
             ->filterColumn('contact', function ($query, $keyword): void {
@@ -104,7 +105,8 @@ class FreelancerDataTable extends DataTable
             Column::computed('contact')
                 ->searchable(true)
                 ->orderable(false),
-            Column::make('category_name', 'Category')
+            Column::make('category_name')
+                ->title('Category')
                 ->searchable(true)
                 ->orderable(true),
             Column::computed('avg_rating')
@@ -113,10 +115,12 @@ class FreelancerDataTable extends DataTable
             Column::computed('jobs_done')
                 ->searchable(false)
                 ->orderable(false),
-            Column::make('status', 'Status')
+            Column::make('status')
+                ->title('Status')
                 ->searchable(true)
                 ->orderable(true),
-            Column::make('updated_at', 'Updated At')
+            Column::make('updated_at')
+                ->title('Updated At')
                 ->searchable(true)
                 ->orderable(true),
             Column::computed('action')

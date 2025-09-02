@@ -29,6 +29,8 @@ class FreelancerRequest extends FormRequest
             'phone' => 'required|unique:users',
             'password' => 'required',
             'profile_picture' => 'required|image|mimes:jpeg,png,jpg|max:1024|dimensions:ratio=1/1',
+            'country_id' => 'required|exists:countries,id',
+            'city_id' => 'required|exists:cities,id',
         ];
 
         if ($this->freelancer) {
