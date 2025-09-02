@@ -45,7 +45,10 @@ class FreelancerDataTable extends DataTable
             ->leftJoin('categories', 'freelancer_details.category_id', '=', 'categories.id')
             ->leftJoin('countries', 'users.country_id', '=', 'countries.id')
             ->leftJoin('cities', 'users.city_id', '=', 'cities.id')
-            ->select('users.*')
+            ->select([
+                'users.*',
+                'categories.name as category_name'
+            ])
             ->where('users.user_type', UserTypeEnum::FREELANCER)
             ->orderBy('users.created_at', 'DESC');
     }
@@ -77,7 +80,7 @@ class FreelancerDataTable extends DataTable
             Column::computed('contact')
                 ->searchable(false)
                 ->orderable(false),
-            Column::make('categories.name', 'Category')
+            Column::make('category_name', 'Category')
                 ->searchable(true)
                 ->orderable(true),
             Column::computed('avg_rating')
@@ -86,10 +89,10 @@ class FreelancerDataTable extends DataTable
             Column::computed('jobs_done')
                 ->searchable(false)
                 ->orderable(false),
-            Column::make('users.status', 'Status')
+            Column::make('status', 'Status')
                 ->searchable(true)
                 ->orderable(true),
-            Column::make('users.updated_at', 'Updated At')
+            Column::make('updated_at', 'Updated At')
                 ->searchable(true)
                 ->orderable(true),
             Column::computed('action')

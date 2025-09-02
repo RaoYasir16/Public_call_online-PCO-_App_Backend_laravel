@@ -42,7 +42,12 @@ class FreelancerRequestDataTable extends DataTable
         return $model->newQuery()
             ->with(['user'])
             ->leftJoin('users', 'freelancer_requests.user_id', '=', 'users.id')
-            ->select('freelancer_requests.*')
+            ->select([
+                'freelancer_requests.*',
+                'users.name as user_name',
+                'users.phone as user_phone',
+                'users.email as user_email'
+            ])
             ->orderBy('freelancer_requests.id', 'DESC');
     }
 
@@ -66,26 +71,26 @@ class FreelancerRequestDataTable extends DataTable
     public function getColumns(): array
     {
         return [
-            Column::make('users.name', 'Name')
+            Column::make('user_name', 'Name')
                 ->searchable(true)
                 ->orderable(true),
-            Column::make('users.phone', 'Phone')
+            Column::make('user_phone', 'Phone')
                 ->searchable(true)
                 ->orderable(true),
-            Column::make('users.email', 'Email')
+            Column::make('user_email', 'Email')
                 ->searchable(true)
                 ->orderable(true),
             Column::computed('details', 'Details')
                 ->width('25%')
                 ->searchable(false)
                 ->orderable(false),
-            Column::make('freelancer_requests.status', 'Status')
+            Column::make('status', 'Status')
                 ->searchable(true)
                 ->orderable(true),
-            Column::make('freelancer_requests.created_at', 'Requested At')
+            Column::make('created_at', 'Requested At')
                 ->searchable(true)
                 ->orderable(true),
-            Column::make('freelancer_requests.updated_at', 'Last Updated')
+            Column::make('updated_at', 'Last Updated')
                 ->searchable(true)
                 ->orderable(true),
             Column::computed('action')
