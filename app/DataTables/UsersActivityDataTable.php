@@ -107,8 +107,12 @@ class UsersActivityDataTable extends DataTable
     /**
      * Format event with badge styling
      */
-    private function formatEvent(string $event): string
+    private function formatEvent(?string $event): string
     {
+        if ( ! $event) {
+            return "<span class='badge badge-secondary'>Unknown</span>";
+        }
+
         $badgeClass = match($event) {
             'created' => 'badge-success',
             'updated' => 'badge-warning',
