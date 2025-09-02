@@ -89,6 +89,8 @@
                     html: generateActivityDetailsHTML(activity),
                     width: '80%',
                     showConfirmButton: true,
+                    showCancelButton: false,
+                    showCloseButton: true,
                     confirmButtonText: 'Close',
                     customClass: {
                         confirmButton: 'btn btn-primary',
