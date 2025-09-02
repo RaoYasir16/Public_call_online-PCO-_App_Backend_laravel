@@ -30,6 +30,30 @@ class FreelancerDataTable extends DataTable
             ->editColumn('status', fn ($query) => "<div class='badge {$query->status->color()}'>{$query->status->label()}</div>")
             ->editColumn('contact', fn ($query) => "<b>Email: </b><a href='mailto:{$query->email}'>{$query->email}</a><br><b>Phone: </b> {$query->phone}")
             ->addColumn('action', 'admin.freelancers.action')
+            ->filterColumn('category_name', function ($query, $keyword): void {
+                $query->where('freelancer_categories.name', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('status', function ($query, $keyword): void {
+                $query->where('users.status', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('updated_at', function ($query, $keyword): void {
+                $query->where('users.updated_at', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('basic_details', function ($query, $keyword): void {
+                $query->where(function ($q) use ($keyword): void {
+                    $q->where('users.name', 'like', "%{$keyword}%")
+                        ->orWhere('users.email', 'like', "%{$keyword}%")
+                        ->orWhere('users.phone', 'like', "%{$keyword}%")
+                        ->orWhere('countries.name', 'like', "%{$keyword}%")
+                        ->orWhere('cities.name', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('contact', function ($query, $keyword): void {
+                $query->where(function ($q) use ($keyword): void {
+                    $q->where('users.email', 'like', "%{$keyword}%")
+                        ->orWhere('users.phone', 'like', "%{$keyword}%");
+                });
+            })
             ->rawColumns(['action', 'status', 'basic_details', 'contact'])
             ->setRowId('id');
     }
@@ -42,12 +66,12 @@ class FreelancerDataTable extends DataTable
         return $model->newQuery()
             ->with(['freelancerDetail.category', 'country', 'city'])
             ->leftJoin('freelancer_details', 'users.id', '=', 'freelancer_details.user_id')
-            ->leftJoin('categories', 'freelancer_details.category_id', '=', 'categories.id')
+            ->leftJoin('freelancer_categories', 'freelancer_details.category_id', '=', 'freelancer_categories.id')
             ->leftJoin('countries', 'users.country_id', '=', 'countries.id')
             ->leftJoin('cities', 'users.city_id', '=', 'cities.id')
             ->select([
                 'users.*',
-                'categories.name as category_name'
+                'freelancer_categories.name as category_name'
             ])
             ->where('users.user_type', UserTypeEnum::FREELANCER)
             ->orderBy('users.created_at', 'DESC');
@@ -75,10 +99,10 @@ class FreelancerDataTable extends DataTable
         return [
             Column::computed('basic_details')
                 ->addClass('d-flex')
-                ->searchable(false)
+                ->searchable(true)
                 ->orderable(false),
             Column::computed('contact')
-                ->searchable(false)
+                ->searchable(true)
                 ->orderable(false),
             Column::make('category_name', 'Category')
                 ->searchable(true)

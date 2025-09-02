@@ -7,7 +7,7 @@
                 <div class="card-header">
                     <div class="d-flex justify-content-between align-items-center">
                         <h5 class="card-title mb-0 text-uppercase">
-                            Freelancers
+                            Freelancers Categories
                         </h5>
                         <small class="text-muted">
                             <button

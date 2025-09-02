@@ -22,10 +22,10 @@ final class TablePartials
             //     ->className('btn btn-primary mx-1')
             //     ->text('<span class="fa fa-file-pdf"></span>')
             //     ->attr(['title' => 'Export to PDF', 'data-bs-toggle' => 'tooltip', 'data-bs-placement' => 'top']),
-            Button::make('print')
-                ->className('btn btn-primary mx-1')
-                ->text('<span class="fa fa-print"></span>')
-                ->attr(['title' => 'Print Table', 'data-bs-toggle' => 'tooltip', 'data-bs-placement' => 'top']),
+            // Button::make('print')
+            //     ->className('btn btn-primary mx-1')
+            //     ->text('<span class="fa fa-print"></span>')
+            //     ->attr(['title' => 'Print Table', 'data-bs-toggle' => 'tooltip', 'data-bs-placement' => 'top']),
             Button::make('reload')
                 ->className('btn btn-primary mx-1')
                 ->text('<span class="fa fa-refresh"></span>')
