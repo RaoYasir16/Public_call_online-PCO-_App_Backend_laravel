@@ -41,9 +41,7 @@ class FreelancerProfileUpdateRequest extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', fn () => 'Freelancer profile update request submitted')
-            ->setDescriptionForEvent('updated', fn () => 'Freelancer profile update request updated')
-            ->setDescriptionForEvent('deleted', fn () => 'Freelancer profile update request deleted')
+            ->setDescriptionForEvent(fn (string $eventName) => "Freelancer profile update request {$eventName}")
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

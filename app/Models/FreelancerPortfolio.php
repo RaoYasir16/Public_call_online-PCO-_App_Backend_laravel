@@ -62,9 +62,7 @@ class FreelancerPortfolio extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', fn () => 'Freelancer portfolio item created')
-            ->setDescriptionForEvent('updated', fn () => 'Freelancer portfolio item updated')
-            ->setDescriptionForEvent('deleted', fn () => 'Freelancer portfolio item deleted')
+            ->setDescriptionForEvent(fn (string $eventName) => "Freelancer portfolio item {$eventName}")
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

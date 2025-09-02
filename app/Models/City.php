@@ -18,9 +18,7 @@ class City extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', fn () => 'City created')
-            ->setDescriptionForEvent('updated', fn () => 'City updated')
-            ->setDescriptionForEvent('deleted', fn () => 'City deleted')
+            ->setDescriptionForEvent(fn (string $eventName) => "City {$eventName}")
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

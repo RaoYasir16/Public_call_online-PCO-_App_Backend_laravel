@@ -38,9 +38,7 @@ class UserLocation extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', fn () => 'User location created')
-            ->setDescriptionForEvent('updated', fn () => 'User location updated')
-            ->setDescriptionForEvent('deleted', fn () => 'User location deleted')
+            ->setDescriptionForEvent(fn (string $eventName) => "User location {$eventName}")
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

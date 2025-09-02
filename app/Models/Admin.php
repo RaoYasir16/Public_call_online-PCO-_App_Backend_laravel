@@ -62,9 +62,7 @@ class Admin extends Authenticatable
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', fn () => 'Admin account created')
-            ->setDescriptionForEvent('updated', fn () => 'Admin account updated')
-            ->setDescriptionForEvent('deleted', fn () => 'Admin account deleted')
+            ->setDescriptionForEvent(fn (string $eventName) => "Admin account {$eventName}")
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

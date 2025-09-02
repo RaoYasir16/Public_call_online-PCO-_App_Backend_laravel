@@ -105,9 +105,7 @@ class Booking extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', fn () => 'New booking created')
-            ->setDescriptionForEvent('updated', fn () => 'Booking details updated')
-            ->setDescriptionForEvent('deleted', fn () => 'Booking cancelled/deleted')
+            ->setDescriptionForEvent(fn (string $eventName) => "Booking {$eventName}")
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

@@ -33,9 +33,7 @@ class SystemSetting extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', fn () => 'System setting created')
-            ->setDescriptionForEvent('updated', fn () => 'System setting updated')
-            ->setDescriptionForEvent('deleted', fn () => 'System setting deleted')
+            ->setDescriptionForEvent(fn (string $eventName) => "System setting {$eventName}")
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

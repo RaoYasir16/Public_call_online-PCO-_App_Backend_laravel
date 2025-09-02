@@ -46,9 +46,7 @@ class UserAddress extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', fn () => 'User address created')
-            ->setDescriptionForEvent('updated', fn () => 'User address updated')
-            ->setDescriptionForEvent('deleted', fn () => 'User address deleted')
+            ->setDescriptionForEvent(fn (string $eventName) => "User address {$eventName}")
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }
