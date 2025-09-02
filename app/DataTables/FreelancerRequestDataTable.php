@@ -86,6 +86,9 @@ class FreelancerRequestDataTable extends DataTable
             Column::make('user_email', 'Email')
                 ->searchable(true)
                 ->orderable(true),
+            Column::make('category_name', 'Category')
+                ->searchable(true)
+                ->orderable(true),
             Column::computed('details', 'Details')
                 ->width('25%')
                 ->searchable(false)
