@@ -6,8 +6,8 @@ use App\DataTables\Partials\TablePartials;
 use App\Enums\Freelancer\RequestStatusEnum;
 use App\Models\FreelancerRequest;
 use Carbon\Carbon;
-use DB;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
+use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
 use Yajra\DataTables\Html\Column;
@@ -32,6 +32,27 @@ class FreelancerRequestDataTable extends DataTable
                     '<div><b>About:</b> ' . ($query->data['about'] ?? '') . '</div>';
             })
             ->addColumn('action', fn ($query) => RequestStatusEnum::APPROVED !== $query->status ? view('admin.freelancer-requests.action') : '')
+            ->filterColumn('user_name', function ($query, $keyword): void {
+                $query->where('users.name', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('user_phone', function ($query, $keyword): void {
+                $query->where('users.phone', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('user_email', function ($query, $keyword): void {
+                $query->where('users.email', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('category_name', function ($query, $keyword): void {
+                $query->where('freelancer_categories.name', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('status', function ($query, $keyword): void {
+                $query->where('freelancer_requests.status', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('created_at', function ($query, $keyword): void {
+                $query->where('freelancer_requests.created_at', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('updated_at', function ($query, $keyword): void {
+                $query->where('freelancer_requests.updated_at', 'like', "%{$keyword}%");
+            })
             ->rawColumns(['action', 'status', 'details'])
             ->setRowId('id');
     }
@@ -53,8 +74,7 @@ class FreelancerRequestDataTable extends DataTable
                 'users.phone as user_phone',
                 'users.email as user_email',
                 'freelancer_categories.name as category_name'
-            ])
-            ->orderBy('freelancer_requests.id', 'DESC');
+            ]);
     }
 
     /**
