@@ -41,9 +41,9 @@ class FreelancerDetail extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', 'Freelancer profile details created')
-            ->setDescriptionForEvent('updated', 'Freelancer profile details updated')
-            ->setDescriptionForEvent('deleted', 'Freelancer profile details deleted')
+            ->setDescriptionForEvent('created', fn () => 'Freelancer profile details created')
+            ->setDescriptionForEvent('updated', fn () => 'Freelancer profile details updated')
+            ->setDescriptionForEvent('deleted', fn () => 'Freelancer profile details deleted')
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

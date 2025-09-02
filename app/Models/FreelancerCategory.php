@@ -32,9 +32,9 @@ class FreelancerCategory extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', 'Freelancer category created')
-            ->setDescriptionForEvent('updated', 'Freelancer category updated')
-            ->setDescriptionForEvent('deleted', 'Freelancer category deleted')
+            ->setDescriptionForEvent('created', fn () => 'Freelancer category created')
+            ->setDescriptionForEvent('updated', fn () => 'Freelancer category updated')
+            ->setDescriptionForEvent('deleted', fn () => 'Freelancer category deleted')
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

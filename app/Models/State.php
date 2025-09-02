@@ -17,6 +17,11 @@ class State extends Model
     {
         return LogOptions::defaults()
             ->logFillable()
-            ->logOnlyDirty();
+            ->logOnlyDirty()
+            ->setDescriptionForEvent('created', fn () => 'State created')
+            ->setDescriptionForEvent('updated', fn () => 'State updated')
+            ->setDescriptionForEvent('deleted', fn () => 'State deleted')
+            ->dontSubmitEmptyLogs()
+            ->logUnguarded();
     }
 }

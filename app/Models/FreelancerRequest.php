@@ -41,9 +41,9 @@ class FreelancerRequest extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', 'Freelancer registration request submitted')
-            ->setDescriptionForEvent('updated', 'Freelancer registration request updated')
-            ->setDescriptionForEvent('deleted', 'Freelancer registration request deleted')
+            ->setDescriptionForEvent('created', fn () => 'Freelancer registration request submitted')
+            ->setDescriptionForEvent('updated', fn () => 'Freelancer registration request updated')
+            ->setDescriptionForEvent('deleted', fn () => 'Freelancer registration request deleted')
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

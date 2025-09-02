@@ -180,9 +180,9 @@ class Notification extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', 'Notification sent')
-            ->setDescriptionForEvent('updated', 'Notification updated')
-            ->setDescriptionForEvent('deleted', 'Notification deleted')
+            ->setDescriptionForEvent('created', fn () => 'Notification sent')
+            ->setDescriptionForEvent('updated', fn () => 'Notification updated')
+            ->setDescriptionForEvent('deleted', fn () => 'Notification deleted')
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

@@ -142,8 +142,7 @@ class NotificationService extends BaseService
         ]);
 
         if ($notification) {
-            $this->delete($notificationId);
-            return true;
+            return $this->delete($notificationId);
         }
 
         return false;

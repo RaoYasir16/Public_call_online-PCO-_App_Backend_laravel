@@ -63,9 +63,9 @@ class Review extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', 'Review submitted')
-            ->setDescriptionForEvent('updated', 'Review updated')
-            ->setDescriptionForEvent('deleted', 'Review deleted')
+            ->setDescriptionForEvent('created', fn () => 'Review submitted')
+            ->setDescriptionForEvent('updated', fn () => 'Review updated')
+            ->setDescriptionForEvent('deleted', fn () => 'Review deleted')
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

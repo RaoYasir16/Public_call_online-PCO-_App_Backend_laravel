@@ -94,9 +94,9 @@ class User extends Authenticatable implements MustVerifyEmail
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent('created', 'User account created')
-            ->setDescriptionForEvent('updated', 'User account updated')
-            ->setDescriptionForEvent('deleted', 'User account deleted')
+            ->setDescriptionForEvent('created', fn () => 'User account created')
+            ->setDescriptionForEvent('updated', fn () => 'User account updated')
+            ->setDescriptionForEvent('deleted', fn () => 'User account deleted')
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }

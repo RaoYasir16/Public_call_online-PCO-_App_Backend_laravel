@@ -17,6 +17,11 @@ class Country extends Model
     {
         return LogOptions::defaults()
             ->logFillable()
-            ->logOnlyDirty();
+            ->logOnlyDirty()
+            ->setDescriptionForEvent('created', fn () => 'Country created')
+            ->setDescriptionForEvent('updated', fn () => 'Country updated')
+            ->setDescriptionForEvent('deleted', fn () => 'Country deleted')
+            ->dontSubmitEmptyLogs()
+            ->logUnguarded();
     }
 }
