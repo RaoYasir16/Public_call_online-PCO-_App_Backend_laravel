@@ -14,14 +14,14 @@ final class TablePartials
     public static function buttonsList(): array
     {
         return [
-            Button::make('excel')
-                ->className('btn btn-primary mx-1')
-                ->text('<span class="fa fa-file-excel"></span>')
-                ->attr(['title' => 'Export to Excel', 'data-bs-toggle' => 'tooltip', 'data-bs-placement' => 'top']),
-            Button::make('pdf')
-                ->className('btn btn-primary mx-1')
-                ->text('<span class="fa fa-file-pdf"></span>')
-                ->attr(['title' => 'Export to PDF', 'data-bs-toggle' => 'tooltip', 'data-bs-placement' => 'top']),
+            // Button::make('excel')
+            //     ->className('btn btn-primary mx-1')
+            //     ->text('<span class="fa fa-file-excel"></span>')
+            //     ->attr(['title' => 'Export to Excel', 'data-bs-toggle' => 'tooltip', 'data-bs-placement' => 'top']),
+            // Button::make('pdf')
+            //     ->className('btn btn-primary mx-1')
+            //     ->text('<span class="fa fa-file-pdf"></span>')
+            //     ->attr(['title' => 'Export to PDF', 'data-bs-toggle' => 'tooltip', 'data-bs-placement' => 'top']),
             Button::make('print')
                 ->className('btn btn-primary mx-1')
                 ->text('<span class="fa fa-print"></span>')
