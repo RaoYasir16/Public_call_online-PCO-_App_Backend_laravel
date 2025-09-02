@@ -94,8 +94,12 @@ class UsersActivityDataTable extends DataTable
     /**
      * Format subject type for display
      */
-    private function formatSubjectType(string $subjectType): string
+    private function formatSubjectType(?string $subjectType): string
     {
+        if ( ! $subjectType) {
+            return 'Unknown';
+        }
+
         $className = mb_substr($subjectType, mb_strrpos($subjectType, '\\') + 1);
         return preg_replace('/(?<!\ )[A-Z]/', ' $0', $className);
     }
