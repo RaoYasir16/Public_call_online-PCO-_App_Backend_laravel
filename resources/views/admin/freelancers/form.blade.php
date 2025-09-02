@@ -60,10 +60,17 @@
         @include('admin.partials.inputs.input-field', [
             'name' => 'profile_picture',
             'value' => isset($item) ? $item->profile_picture_url : '',
-            'label' => 'Profile Picture (1:1 Square Image)',
+            'label' => 'Profile Picture',
             'required' => !isset($item),
-            'type' => 'file'
+            'type' => 'file',
+            'isPicture' => true
         ])
+        <div class="form-text text-muted">
+            <small>
+                <i class="ti ti-info-circle me-1"></i>
+                Upload a square image (1:1 aspect ratio). Maximum file size: 1MB. Supported formats: JPG, PNG.
+            </small>
+        </div>
     </div>
     <div class="col-12 text-center">
         <button type="submit" class="btn btn-primary me-sm-3 me-1">Submit</button>

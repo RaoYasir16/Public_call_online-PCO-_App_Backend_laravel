@@ -42,4 +42,32 @@ class FreelancerRequest extends FormRequest
 
         return $validationRules;
     }
+
+    /**
+     * Get custom validation messages.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'profile_picture.required' => 'Profile picture is required.',
+            'profile_picture.image' => 'The profile picture must be an image file.',
+            'profile_picture.mimes' => 'The profile picture must be a file of type: jpeg, png, jpg.',
+            'profile_picture.max' => 'The profile picture may not be greater than 1MB (1024 KB).',
+            'profile_picture.dimensions' => 'The profile picture must be a square image (1:1 aspect ratio). Please upload an image with equal width and height dimensions.',
+            'name.required' => 'Name is required.',
+            'name.string' => 'Name must be a valid text.',
+            'email.required' => 'Email address is required.',
+            'email.email' => 'Please enter a valid email address.',
+            'email.unique' => 'This email address is already registered.',
+            'phone.required' => 'Phone number is required.',
+            'phone.unique' => 'This phone number is already registered.',
+            'password.required' => 'Password is required.',
+            'country_id.required' => 'Please select a country.',
+            'country_id.exists' => 'The selected country is invalid.',
+            'city_id.required' => 'Please select a city.',
+            'city_id.exists' => 'The selected city is invalid.',
+        ];
+    }
 }
