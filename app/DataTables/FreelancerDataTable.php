@@ -41,8 +41,13 @@ class FreelancerDataTable extends DataTable
     {
         return $model->newQuery()
             ->with(['freelancerDetail.category', 'country', 'city'])
-            ->where('user_type', UserTypeEnum::FREELANCER)
-            ->orderBy('created_at', 'DESC');
+            ->leftJoin('freelancer_details', 'users.id', '=', 'freelancer_details.user_id')
+            ->leftJoin('categories', 'freelancer_details.category_id', '=', 'categories.id')
+            ->leftJoin('countries', 'users.country_id', '=', 'countries.id')
+            ->leftJoin('cities', 'users.city_id', '=', 'cities.id')
+            ->select('users.*')
+            ->where('users.user_type', UserTypeEnum::FREELANCER)
+            ->orderBy('users.created_at', 'DESC');
     }
 
     /**
@@ -65,18 +70,35 @@ class FreelancerDataTable extends DataTable
     public function getColumns(): array
     {
         return [
-            Column::computed('basic_details')->addClass('d-flex'),
-            Column::computed('contact'),
-            Column::computed('freelancer_detail.category.name')->title('Category'),
-            Column::computed('avg_rating'),
-            Column::computed('jobs_done'),
-            Column::make('status'),
-            Column::make('updated_at'),
+            Column::computed('basic_details')
+                ->addClass('d-flex')
+                ->searchable(false)
+                ->orderable(false),
+            Column::computed('contact')
+                ->searchable(false)
+                ->orderable(false),
+            Column::make('categories.name', 'Category')
+                ->searchable(true)
+                ->orderable(true),
+            Column::computed('avg_rating')
+                ->searchable(false)
+                ->orderable(false),
+            Column::computed('jobs_done')
+                ->searchable(false)
+                ->orderable(false),
+            Column::make('users.status', 'Status')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('users.updated_at', 'Updated At')
+                ->searchable(true)
+                ->orderable(true),
             Column::computed('action')
                 ->exportable(false)
                 ->printable(false)
                 ->width(60)
-                ->addClass('text-center'),
+                ->addClass('text-center')
+                ->searchable(false)
+                ->orderable(false),
         ];
     }
 

@@ -41,7 +41,9 @@ class FreelancerRequestDataTable extends DataTable
     {
         return $model->newQuery()
             ->with(['user'])
-            ->orderBy('id', 'DESC');
+            ->leftJoin('users', 'freelancer_requests.user_id', '=', 'users.id')
+            ->select('freelancer_requests.*')
+            ->orderBy('freelancer_requests.id', 'DESC');
     }
 
     /**
@@ -64,18 +66,35 @@ class FreelancerRequestDataTable extends DataTable
     public function getColumns(): array
     {
         return [
-            Column::computed('user.name', 'Name'),
-            Column::computed('user.phone', 'phone'),
-            Column::computed('user.email', 'email'),
-            Column::computed('details', 'Details')->width('25%'),
-            Column::computed('status'),
-            Column::computed('created_at', 'Requested At'),
-            Column::computed('updated_at', "Last Updated"),
+            Column::make('users.name', 'Name')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('users.phone', 'Phone')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('users.email', 'Email')
+                ->searchable(true)
+                ->orderable(true),
+            Column::computed('details', 'Details')
+                ->width('25%')
+                ->searchable(false)
+                ->orderable(false),
+            Column::make('freelancer_requests.status', 'Status')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('freelancer_requests.created_at', 'Requested At')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('freelancer_requests.updated_at', 'Last Updated')
+                ->searchable(true)
+                ->orderable(true),
             Column::computed('action')
                 ->exportable(false)
                 ->printable(false)
                 ->width(60)
-                ->addClass('text-center'),
+                ->addClass('text-center')
+                ->searchable(false)
+                ->orderable(false),
         ];
     }
 
