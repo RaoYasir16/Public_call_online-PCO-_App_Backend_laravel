@@ -6,6 +6,7 @@ use App\DataTables\Partials\TablePartials;
 use App\Enums\Freelancer\RequestStatusEnum;
 use App\Models\FreelancerRequest;
 use Carbon\Carbon;
+use DB;
 use Illuminate\Database\Eloquent\Builder as QueryBuilder;
 use Yajra\DataTables\EloquentDataTable;
 use Yajra\DataTables\Html\Builder as HtmlBuilder;
@@ -26,7 +27,8 @@ class FreelancerRequestDataTable extends DataTable
             ->editColumn('updated_at', fn ($query) => Carbon::parse($query->updated_at)->format('Y-m-d H:i a'))
             ->editColumn('status', fn ($query) => "<div class='badge {$query->status->color()}'>{$query->status->label()}</div>")
             ->addColumn('details', function ($query) {
-                return '<div><b>Category:</b> ' . ( ! $query->category ? 'N/A' : $query->category->name) . '</div>' .
+                $categoryName = $query->category_name ?? 'N/A';
+                return '<div><b>Category:</b> ' . $categoryName . '</div>' .
                     '<div><b>About:</b> ' . ($query->data['about'] ?? '') . '</div>';
             })
             ->addColumn('action', fn ($query) => RequestStatusEnum::APPROVED !== $query->status ? view('admin.freelancer-requests.action') : '')
@@ -42,11 +44,15 @@ class FreelancerRequestDataTable extends DataTable
         return $model->newQuery()
             ->with(['user'])
             ->leftJoin('users', 'freelancer_requests.user_id', '=', 'users.id')
+            ->leftJoin('freelancer_categories', function ($join): void {
+                $join->on('freelancer_categories.id', '=', DB::raw("JSON_UNQUOTE(JSON_EXTRACT(freelancer_requests.data, '$.category_id'))"));
+            })
             ->select([
                 'freelancer_requests.*',
                 'users.name as user_name',
                 'users.phone as user_phone',
-                'users.email as user_email'
+                'users.email as user_email',
+                'freelancer_categories.name as category_name'
             ])
             ->orderBy('freelancer_requests.id', 'DESC');
     }
