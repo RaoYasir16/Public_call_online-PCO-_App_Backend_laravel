@@ -11,13 +11,22 @@ use Illuminate\Support\Facades\DB;
 class FreelancerRequestService extends BaseService
 {
     /**
+     * @var NotificationService $notificationService
+     */
+    private NotificationService $notificationService;
+
+    /**
      * Constructor
      *
      * @param FreelancerRequestRepository $baseRepository
+     * @param NotificationService $notificationService
      */
-    public function __construct(FreelancerRequestRepository $baseRepository)
-    {
+    public function __construct(
+        FreelancerRequestRepository $baseRepository,
+        NotificationService $notificationService
+    ) {
         parent::__construct($baseRepository);
+        $this->notificationService = $notificationService;
     }
 
     /**
@@ -34,8 +43,17 @@ class FreelancerRequestService extends BaseService
             'status' => RequestStatusEnum::PENDING,
             'data' => $data
         ];
-        $this->create($payload);
-        // TODO::Generate Notification
+
+        $freelancerRequest = $this->create($payload);
+
+        // Generate admin notification
+        $user = \App\Models\User::find($freelancerId);
+        if ($user) {
+            $this->notificationService->createAdminNotification(
+                'New Freelancer Request',
+                "User {$user->name} ({$user->freelancer_id}) has submitted a freelancer request."
+            );
+        }
     }
 
     /**

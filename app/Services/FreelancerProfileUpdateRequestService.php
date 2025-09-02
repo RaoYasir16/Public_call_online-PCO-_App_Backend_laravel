@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\Freelancer\RequestStatusEnum;
-use App\Jobs\GenerateNotification;
 use App\Models\FreelancerProfileUpdateRequest;
 use App\Models\User;
 use App\Repositories\FreelancerProfileUpdateRequestRepository;
@@ -14,12 +13,19 @@ use Illuminate\Support\Facades\Storage;
 class FreelancerProfileUpdateRequestService extends BaseService
 {
     /**
+     * @var NotificationService $notificationService
+     */
+    private NotificationService $notificationService;
+
+    /**
      * Constructor
      */
     public function __construct(
         FreelancerProfileUpdateRequestRepository $baseRepository,
+        NotificationService $notificationService
     ) {
         parent::__construct($baseRepository);
+        $this->notificationService = $notificationService;
     }
 
     /**
@@ -59,17 +65,18 @@ class FreelancerProfileUpdateRequestService extends BaseService
                 Storage::disk('public')->delete($oldImagePath);
             }
         } else {
-            $this->create([
+            $profileUpdateRequest = $this->create([
                 'user_id' => $user->id,
                 'status' => RequestStatusEnum::PENDING,
                 'data' => $data,
             ]);
+
+            // Generate admin notification
+            $this->notificationService->createAdminNotification(
+                'Profile Update Request',
+                "Freelancer {$user->name} ({$user->freelancer_id}) has requested a profile update."
+            );
         }
-        // Generate Notification for Admin
-        GenerateNotification::dispatch(
-            'Freelancer Profile Update Request',
-            'Freelancer ' . $user->freelancer_id . ' - ' . $user->name . ' has requested for profile update',
-        );
     }
 
     /**

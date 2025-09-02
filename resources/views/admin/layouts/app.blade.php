@@ -13,6 +13,7 @@
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0, user-scalable=yes, minimum-scale=0.5, maximum-scale=3.0"/>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name') }}</title>
 
@@ -132,6 +133,7 @@
 <!-- Main JS -->
 <script src="{{ asset('assets/admin/js/main.js') }}"></script>
 <script src="{{ asset('assets/admin/js/ajax-request-handler.js') }}"></script>
+<script src="{{ asset('assets/admin/js/notifications.js') }}"></script>
 <script src="{{ asset('assets/admin/vendor/libs/bootstrap-select/bootstrap-select.js') }}"></script>
 
 {{--Errors--}}

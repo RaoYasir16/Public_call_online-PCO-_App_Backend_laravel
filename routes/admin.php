@@ -43,6 +43,17 @@ Route::middleware('auth:admin')->group(function (): void {
     Route::get('/profile/change-password', [App\Http\Controllers\Admin\ProfileController::class, 'changePassword'])->name('profile.change-password');
     Route::put('/profile/change-password', [App\Http\Controllers\Admin\ProfileController::class, 'updatePassword'])->name('profile.update-password');
 
+    // Admin Notifications
+    Route::prefix('notifications')->name('notifications.')->group(function (): void {
+        Route::get('/', [App\Http\Controllers\Admin\AdminNotificationController::class, 'index'])->name('index');
+        Route::get('/unread-count', [App\Http\Controllers\Admin\AdminNotificationController::class, 'getUnreadCount'])->name('unread-count');
+        Route::get('/recent', [App\Http\Controllers\Admin\AdminNotificationController::class, 'getRecentNotifications'])->name('recent');
+        Route::post('/{id}/mark-read', [App\Http\Controllers\Admin\AdminNotificationController::class, 'markAsRead'])->name('mark-read');
+        Route::post('/mark-all-read', [App\Http\Controllers\Admin\AdminNotificationController::class, 'markAllAsRead'])->name('mark-all-read');
+        Route::post('/{id}/delete', [App\Http\Controllers\Admin\AdminNotificationController::class, 'delete'])->name('delete');
+
+    });
+
     // Users
     Route::resource('/customers', App\Http\Controllers\Admin\CustomerController::class);
 

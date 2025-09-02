@@ -6,79 +6,42 @@
         data-bs-auto-close="outside"
         aria-expanded="false">
         <i class="ti ti-bell ti-md"></i>
-        <span class="badge bg-danger rounded-pill badge-notifications">9+</span>
+        <span class="badge bg-danger rounded-circle badge-notifications" id="notification-badge" style="width: 8px; height: 8px; padding: 0; min-width: 8px; font-size: 0;"></span>
     </a>
     <ul class="dropdown-menu dropdown-menu-end py-0">
         <li class="dropdown-menu-header border-bottom">
             <div class="dropdown-header d-flex align-items-center py-3">
-                <h5 class="text-body mb-0 me-auto">Notification</h5>
+                <h5 class="text-body mb-0 me-auto">Notifications</h5>
                 <a
                     href="javascript:void(0)"
                     class="dropdown-notifications-all text-body"
                     data-bs-toggle="tooltip"
                     data-bs-placement="top"
                     title="Mark all as read"
+                    id="mark-all-read-btn"
                 ><i class="ti ti-mail-opened fs-4"></i
                     ></a>
             </div>
         </li>
         <li class="dropdown-notifications-list scrollable-container">
-            <ul class="list-group list-group-flush">
-                <li class="list-group-item list-group-item-action dropdown-notifications-item marked-as-read">
-                    <div class="d-flex">
-                        <div class="flex-shrink-0 me-3">
-                            <div class="avatar">
-                                <img src="{{ asset('assets/admin/img/avatars/no-avatar.png') }}" alt
-                                     class="h-auto rounded-circle"/>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1">
-                            <h6 class="mb-1">Send connection request</h6>
-                            <p class="mb-0">Peter sent you connection request</p>
-                            <small class="text-muted">4 days ago</small>
-                        </div>
-                        <div class="flex-shrink-0 dropdown-notifications-actions">
-                            <a href="javascript:void(0)" class="dropdown-notifications-read"
-                            ><span class="badge badge-dot"></span
-                                ></a>
-                            <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                            ><span class="ti ti-x"></span
-                                ></a>
-                        </div>
-                    </div>
-                </li>
-                <li class="list-group-item list-group-item-action dropdown-notifications-item marked-as-read">
-                    <div class="d-flex">
-                        <div class="flex-shrink-0 me-3">
-                            <div class="avatar">
-                                <span class="avatar-initial rounded-circle bg-label-warning"
-                                ><i class="ti ti-alert-triangle"></i
-                                    ></span>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1">
-                            <h6 class="mb-1">CPU is running high</h6>
-                            <p class="mb-0">CPU Utilization Percent is currently at 88.63%,</p>
-                            <small class="text-muted">5 days ago</small>
-                        </div>
-                        <div class="flex-shrink-0 dropdown-notifications-actions">
-                            <a href="javascript:void(0)" class="dropdown-notifications-read"
-                            ><span class="badge badge-dot"></span
-                                ></a>
-                            <a href="javascript:void(0)" class="dropdown-notifications-archive"
-                            ><span class="ti ti-x"></span
-                                ></a>
-                        </div>
+            <ul class="list-group list-group-flush" id="notifications-list">
+                <!-- Notifications will be loaded here dynamically -->
+                <li class="list-group-item text-center py-3">
+                    <div class="text-muted">
+                        <i class="ti ti-loader ti-spin me-2"></i>
+                        Loading notifications...
                     </div>
                 </li>
             </ul>
         </li>
         <li class="dropdown-menu-footer border-top">
             <a
-                href="javascript:void(0);"
+                href="{{ route('admin.notifications.index') }}"
                 class="dropdown-item d-flex justify-content-center text-primary p-2 h-px-40 mb-1 align-items-center">
                 View all notifications
             </a>
         </li>
     </ul>
 </li>
+
+

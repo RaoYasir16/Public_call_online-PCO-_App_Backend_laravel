@@ -12,7 +12,8 @@ function sendRequest(route, method, formData, eventTarget) {
             processData: false,
             contentType: false,
             headers: {
-                Accept: 'application/json'
+                Accept: 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
             },
             success: function (data) {
                 eventTarget?.find('button[type="submit"]').html("Submit").attr('disabled', false)
