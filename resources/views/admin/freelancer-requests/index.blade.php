@@ -16,7 +16,9 @@
     </div>
     <div class="card p-3">
         <div class="card-body">
-            {{ $dataTable->table() }}
+            <div class="table-responsive">
+                {{ $dataTable->table() }}
+            </div>
         </div>
     </div>
 
