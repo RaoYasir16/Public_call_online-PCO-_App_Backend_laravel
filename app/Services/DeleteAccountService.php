@@ -118,6 +118,8 @@ class DeleteAccountService extends BaseService
         $user->update([
             'status' => UserStatus::INACTIVE,
             'deleted_at' => $deletedAt,
+            'email' => 'deleted_' . $user->id . '_' . time() . '@deleted.local',
+            'phone' => 'deleted_' . str_pad(rand(1000000, 9999999), 7, '0', STR_PAD_LEFT),
         ]);
     }
 
