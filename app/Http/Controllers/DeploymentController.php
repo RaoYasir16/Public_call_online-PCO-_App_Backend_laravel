@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Process;
 use Throwable;
 
 class DeploymentController extends Controller
@@ -45,70 +44,80 @@ class DeploymentController extends Controller
             $messagesData[] = "Current user: {$currentUser}";
             $messagesData[] = "Script path: {$scriptPath}";
 
-            // Try to run the script with proper error handling
-            $command = "cd " . base_path() . " && bash {$scriptPath} 2>&1";
-            $messagesData[] = "Executing command: {$command}";
+            // Create a simple wrapper script that will definitely work
+            $wrapperScript = base_path('deploy_wrapper.sh');
+            $wrapperContent = "#!/bin/bash\n";
+            $wrapperContent .= "cd " . base_path() . "\n";
+            $wrapperContent .= "bash " . $scriptPath . " 2>&1\n";
+            $wrapperContent .= "echo 'DEPLOY_EXIT_CODE:' $?\n";
 
-            // Try different methods to execute the script
+            file_put_contents($wrapperScript, $wrapperContent);
+            chmod($wrapperScript, 0755);
+
+            $messagesData[] = "Created wrapper script: {$wrapperScript}";
+            $messagesData[] = "Executing wrapper script...";
+
+            // Try the simplest possible execution method
             $output = null;
             $exitCode = null;
 
-            // Method 1: Try Laravel Process (Laravel 10+)
-            if (class_exists('Illuminate\Support\Facades\Process')) {
-                try {
-                    $messagesData[] = "Using Laravel Process method";
-                    $result = Process::path(base_path())->run('bash ' . $scriptPath);
-                    $output = $result->output();
-                    $exitCode = $result->exitCode();
-                    $messagesData[] = "Process completed with exit code: " . $exitCode;
-                } catch (Exception $e) {
-                    $messagesData[] = "Laravel Process failed: " . $e->getMessage();
+            // Method 1: Try shell_exec() - most reliable for simple commands
+            if (function_exists('shell_exec')) {
+                $messagesData[] = "Using shell_exec() method";
+                $rawOutput = shell_exec("bash {$wrapperScript} 2>&1");
+
+                if (null !== $rawOutput) {
+                    $output = $rawOutput;
+                    // Extract exit code from the output
+                    if (preg_match('/DEPLOY_EXIT_CODE: (\d+)/', $rawOutput, $matches)) {
+                        $exitCode = (int)$matches[1];
+                        $output = str_replace("DEPLOY_EXIT_CODE: {$exitCode}\n", '', $output);
+                    } else {
+                        $exitCode = 0; // Assume success if no exit code found
+                    }
+                    $messagesData[] = "shell_exec() completed successfully";
+                } else {
+                    $messagesData[] = "shell_exec() returned null";
                 }
             }
 
-            // Method 2: Try exec() if available and Process didn't work
+            // Method 2: Try exec() if shell_exec didn't work
             if ((null === $output || null === $exitCode) && function_exists('exec')) {
                 $messagesData[] = "Using exec() method";
-                exec($command, $outputArray, $exitCode);
+                $outputArray = [];
+                exec("bash {$wrapperScript} 2>&1", $outputArray, $exitCode);
                 $output = implode("\n", $outputArray);
+                $messagesData[] = "exec() completed with exit code: {$exitCode}";
             }
+
             // Method 3: Try system() if available
-            elseif ((null === $output || null === $exitCode) && function_exists('system')) {
+            if ((null === $output || null === $exitCode) && function_exists('system')) {
                 $messagesData[] = "Using system() method";
                 ob_start();
-                $exitCode = system($command);
+                $exitCode = system("bash {$wrapperScript} 2>&1");
                 $output = ob_get_clean();
+                $messagesData[] = "system() completed with exit code: {$exitCode}";
             }
+
             // Method 4: Try popen() if available
-            elseif ((null === $output || null === $exitCode) && function_exists('popen')) {
+            if ((null === $output || null === $exitCode) && function_exists('popen')) {
                 $messagesData[] = "Using popen() method";
-                $handle = popen($command, 'r');
+                $handle = popen("bash {$wrapperScript} 2>&1", 'r');
                 if ($handle) {
                     $output = stream_get_contents($handle);
                     $exitCode = pclose($handle);
+                    $messagesData[] = "popen() completed with exit code: {$exitCode}";
                 }
             }
-            // Method 5: Try proc_open() if available
-            elseif ((null === $output || null === $exitCode) && function_exists('proc_open')) {
-                $messagesData[] = "Using proc_open() method";
-                $descriptorspec = [
-                    0 => ["pipe", "r"],  // stdin
-                    1 => ["pipe", "w"],  // stdout
-                    2 => ["pipe", "w"]   // stderr
-                ];
 
-                $process = proc_open($command, $descriptorspec, $pipes);
-                if (is_resource($process)) {
-                    fclose($pipes[0]);
-                    $output = stream_get_contents($pipes[1]);
-                    fclose($pipes[1]);
-                    fclose($pipes[2]);
-                    $exitCode = proc_close($process);
-                }
+            // Clean up wrapper script
+            if (file_exists($wrapperScript)) {
+                unlink($wrapperScript);
+                $messagesData[] = "Cleaned up wrapper script";
             }
 
             // If all methods failed
-            if ((null === $output || null === $exitCode)) {
+            if (null === $output && null === $exitCode) {
                 throw new Exception("No suitable method available to execute shell commands. All execution methods failed or are disabled.");
             }
 
@@ -122,7 +131,6 @@ class DeploymentController extends Controller
 
             $messagesData[] = "Deployment process completed";
             Log::info('Deployment completed successfully', $messagesData);
-
         } catch (Throwable $e) {
             $status = 500;
             $message = "Deployment failed";
@@ -142,13 +150,13 @@ class DeploymentController extends Controller
         ], $status);
     }
 
-    private function verifySignature($githubSecret, $signature, $payload)
+    private function verifySignature($secret, $signature, $payload)
     {
-        if ( ! $signature || ! $githubSecret) {
+        if (empty($secret) || empty($signature)) {
             return false;
         }
 
-        $hash = 'sha256=' . hash_hmac('sha256', $payload, $githubSecret);
-        return hash_equals($hash, $signature);
+        $expectedSignature = 'sha256=' . hash_hmac('sha256', $payload, $secret);
+        return hash_equals($expectedSignature, $signature);
     }
 }
