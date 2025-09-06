@@ -200,4 +200,78 @@ class SystemSettingService extends BaseService
             throw $e;
         }
     }
+
+    /**
+     * Update Notification Settings
+     *
+     * @param array $data
+     * @return void
+     * @throws Exception
+     */
+    public function updateNotificationSettings(array $data): void
+    {
+        try {
+            DB::beginTransaction();
+
+            // Get existing Firebase config
+            $existingConfig = $this->firstWhere(['key' => SystemSettingEnum::FIREBASE_CONFIG]);
+            $firebaseData = $existingConfig ? json_decode($existingConfig->value, true) : [];
+
+            // Handle Firebase config file upload
+            if ( ! empty($data['firebase_config_file'])) {
+                $file = $data['firebase_config_file'];
+
+                // Validate JSON file
+                $jsonContent = file_get_contents($file->getPathname());
+                $firebaseConfig = json_decode($jsonContent, true);
+
+                if (JSON_ERROR_NONE !== json_last_error()) {
+                    throw new Exception('Invalid JSON file provided.');
+                }
+
+                // Validate required Firebase fields
+                $requiredFields = ['project_id', 'private_key_id', 'private_key', 'client_email', 'client_id', 'auth_uri', 'token_uri'];
+                foreach ($requiredFields as $field) {
+                    if ( ! isset($firebaseConfig[$field])) {
+                        throw new Exception("Missing required Firebase field: {$field}");
+                    }
+                }
+
+                // Store additional Firebase fields if present
+                $additionalFields = [
+                    'auth_provider_x509_cert_url',
+                    'client_x509_cert_url',
+                    'universe_domain',
+                    'type'
+                ];
+
+                foreach ($additionalFields as $field) {
+                    if (isset($firebaseConfig[$field])) {
+                        $firebaseData[$field] = $firebaseConfig[$field];
+                    }
+                }
+
+                // Store the Firebase config
+                $firebaseData = array_merge($firebaseData, $firebaseConfig);
+                $firebaseData['config_uploaded_at'] = now()->toDateTimeString();
+            }
+
+            // Update Firebase status
+            $firebaseData['status'] = ! empty($data['firebase_status']) && 'on' === $data['firebase_status'];
+
+            // Save Firebase configuration
+            $this->updateOrCreate(
+                ['key' => SystemSettingEnum::FIREBASE_CONFIG],
+                ['value' => json_encode($firebaseData)]
+            );
+
+            // Clear Firebase config cache
+            app(FirebaseConfigService::class)->clearCache();
+
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollBack();
+            throw $e;
+        }
+    }
 }

@@ -123,6 +123,11 @@
                         <div>Other</div>
                     </a>
                 </li>
+                <li class="menu-item {{ request()->routeIs('admin.system-settings.notifications') ? 'active' : '' }}">
+                    <a href="{{ route('admin.system-settings.notifications') }}" class="menu-link">
+                        <div>Notifications</div>
+                    </a>
+                </li>
             </ul>
         </li>
 

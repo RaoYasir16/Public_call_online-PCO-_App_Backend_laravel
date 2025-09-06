@@ -31,6 +31,9 @@ enum SystemSettingEnum: string
     case CURRENCY_SYMBOL_POSITION = 'currency_symbol_position';
     case CURRENCY_SYMBOL = 'currency_symbol';
 
+    // Notification Settings Enums
+    case FIREBASE_CONFIG = 'firebase_config';
+
     /**
      * Business Settings Enums
      *
@@ -103,6 +106,18 @@ enum SystemSettingEnum: string
         ];
     }
 
+    /**
+     * Notification Settings Enums
+     *
+     * @return SystemSettingEnum[]
+     */
+    public static function notificationSettings(): array
+    {
+        return [
+            self::FIREBASE_CONFIG
+        ];
+    }
+
     public function label(): string
     {
         return match ($this) {
@@ -123,6 +138,7 @@ enum SystemSettingEnum: string
             self::TIME_FORMAT => "Time Format",
             self::CURRENCY_SYMBOL_POSITION => "Currency Symbol Position",
             self::CURRENCY_SYMBOL => "Currency Symbol",
+            self::FIREBASE_CONFIG => "Firebase Configuration",
         };
     }
 }

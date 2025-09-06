@@ -51,7 +51,6 @@ Route::middleware('auth:admin')->group(function (): void {
         Route::post('/{id}/mark-read', [App\Http\Controllers\Admin\AdminNotificationController::class, 'markAsRead'])->name('mark-read');
         Route::post('/mark-all-read', [App\Http\Controllers\Admin\AdminNotificationController::class, 'markAllAsRead'])->name('mark-all-read');
         Route::post('/{id}/delete', [App\Http\Controllers\Admin\AdminNotificationController::class, 'delete'])->name('delete');
-
     });
 
     // Users
@@ -75,6 +74,9 @@ Route::middleware('auth:admin')->group(function (): void {
         Route::post('/social-login', [App\Http\Controllers\Admin\SystemSetting\SocialLoginSettingController::class, 'update']);
         Route::get('/others', [App\Http\Controllers\Admin\SystemSetting\OtherSettingController::class, 'index'])->name('others');
         Route::post('/others', [App\Http\Controllers\Admin\SystemSetting\OtherSettingController::class, 'update']);
+        Route::get('/notifications', [App\Http\Controllers\Admin\SystemSetting\NotificationSettingController::class, 'index'])->name('notifications');
+        Route::post('/notifications', [App\Http\Controllers\Admin\SystemSetting\NotificationSettingController::class, 'update']);
+        Route::post('/test-firebase', [App\Http\Controllers\Admin\SystemSetting\NotificationSettingController::class, 'testFirebase'])->name('test-firebase');
     });
 
 

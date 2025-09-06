@@ -2,8 +2,9 @@
 
 namespace App\Jobs;
 
-use App\Models\Notification;
 use App\Models\User;
+use App\Services\FirebaseConfigService;
+use App\Services\NotificationService;
 use Exception;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Bus\Queueable;
@@ -14,7 +15,16 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
+/**
+ * Class GenerateNotification
+ *
+ * This job handles the creation of notifications and sending push notifications via Firebase.
+ * It creates a database notification record and optionally sends a push notification to the user's device.
+ *
+ * @package App\Jobs
+ */
 class GenerateNotification implements ShouldQueue
 {
     use Dispatchable;
@@ -22,24 +32,64 @@ class GenerateNotification implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
+    /**
+     * The user ID to send the notification to. Null for admin notifications.
+     *
+     * @var int|null
+     */
     private ?int $userId;
 
+    /**
+     * The notification title.
+     *
+     * @var string
+     */
     private string $title;
 
+    /**
+     * The notification description/body.
+     *
+     * @var string
+     */
     private string $description;
 
     /**
+     * Firebase configuration service instance.
+     *
+     * @var FirebaseConfigService
+     */
+    private FirebaseConfigService $firebaseConfigService;
+
+    /**
+     * Notification service instance.
+     *
+     * @var NotificationService
+     */
+    private NotificationService $notificationService;
+
+    /**
      * Create a new job instance.
+     *
+     * @param string $title The notification title
+     * @param string $description The notification description/body
+     * @param int|null $userId The user ID to send notification to (null for admin notifications)
      */
     public function __construct(string $title, string $description, ?int $userId = null)
     {
         $this->userId = $userId;
         $this->title = $title;
         $this->description = $description;
+        $this->firebaseConfigService = app(FirebaseConfigService::class);
+        $this->notificationService = app(NotificationService::class);
     }
 
     /**
      * Execute the job.
+     *
+     * Creates a notification record in the database and sends a push notification
+     * via Firebase if the user has an FCM token and Firebase is enabled.
+     *
+     * @return void
      */
     public function handle(): void
     {
@@ -48,91 +98,199 @@ class GenerateNotification implements ShouldQueue
             'title' => $this->title,
             'description' => $this->description,
         ];
-        // Update this functionality to services
-        Notification::query()->create($data);
-        if ($this->userId) {
+
+        // Create notification record in database using NotificationService
+        $this->notificationService->create($data);
+
+        // Send push notification if Firebase is enabled and user has FCM token
+        if ($this->userId && $this->firebaseConfigService->isEnabled()) {
             $user = User::query()->find($this->userId);
             if ($user && $user->fcm_token) {
                 try {
                     $this->sendPushNotification($user->fcm_token, $data);
                 } catch (Exception $e) {
+                    Log::error('Push notification failed for user ' . $this->userId . ': ' . $e->getMessage());
                 }
             }
         }
     }
 
     /**
-     * @return PromiseInterface|Response|void
+     * Send push notification via Firebase Cloud Messaging.
      *
-     * @throws ConnectionException
+     * Sends a push notification to the user's device using Firebase FCM API.
+     * The notification includes both data and notification payloads for better
+     * compatibility across different platforms.
+     *
+     * @param string $fcmToken The user's FCM token
+     * @param array $data The notification data containing title and description
+     * @return PromiseInterface|Response|void The HTTP response from Firebase or void if failed
+     * @throws ConnectionException When there's a connection error with Firebase API
      */
     public function sendPushNotification($fcmToken, $data)
     {
-        $data = [
-            'message' => [
-                'token' => $fcmToken,
-                'data' => [
-                    'title' => (string) $data['title'],
-                    'body' => (string) $data['description'],
-                ],
-                'notification' => [
-                    'title' => (string) $data['title'],
-                    'body' => (string) $data['description'],
-                ],
-            ],
-        ];
+        try {
+            // Check if Firebase is enabled and get configuration
+            if ( ! $this->firebaseConfigService->isEnabled()) {
+                Log::info('Firebase is disabled, skipping push notification');
+                return; // Firebase is disabled, skip sending push notification
+            }
 
-        $key = [
-            "type" => "service_account",
-            "project_id" => "pco-app-3d42d",
-            "private_key_id" => "485d02a8b9a92ee7eab8a23b0fc04a86cea7a6fe",
-            "private_key" => "-----BEGIN PRIVATE KEY-----\nMIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQDJ00et2V80U80T\n2VrFFXevFTf5CYUEgf74Xb3zGsQOxaFO88H+w6IjU2LaxosQsDu9JK64e2PuG6ap\n7zCHWN5f2cf8+5BJVcxttQ+x0XbnxTdDvCEQFuFS0l5vIvtE8+GZ0svESKhJpSdC\nPvvQk7BdpjNvEHNwPWRNC5zbafQRctQQsNqyE0+SRFFSmDiA0yK0pgLXiJsFj8xr\n4yUHUR7iuKrVDBjFRawn3CQzUvCu6LT8IOOZ2aZFVEhOeYXpuERz87zd5Oi7ofAR\n/aNtV5P6apQtgRZKj4wb4ojtRm3Ta1IZYFza0P+wufK4nnOyLHG2SL/TSqqZ09RS\n30AhBUd5AgMBAAECggEALZdlP0/10jfGAWBdwVyemzXzXXX5jvGgu9FNSf/3XxDk\n5hVpctgVpd493AbyvjPZYtpI/9Kb2dt0NDocn86C+WsUYsEfMHnJwtSedYBIWIXz\n/ICghWZtwwxTmc5wrXxcL6fvMOlq3qwIqM3ai5z5P8Z+Iu437ZhosoDXj7cpE9GS\nP0qJqJOZuRRU21TePkfeqzYeeC+4hzFJheF5MY/Ju2Y/ehhoQUqlWjkYphz6HD9f\n/cdc7DfUPLql7ViOKxTiUBxzWB19UOFLexZI0HoX8PIaHq99aGMPDk9POvYRLlm2\n6SAiDISIiITgFLCk56pBMJMQR+jQzYgRDM2HRgl/CQKBgQD0fFFSRSDmuUjGo1Pj\n4YpY25kvuI3hZCaaTpDmIUvxDQyNx+grfPJ/oun94e5rNmo/lphRbB9C7RHxk7ph\ntKJzXYvLhmitmY25pKXaIpGvzAeTKMeWFlUwqb8Iun4J3xhNJTzBntegVSanpodY\nVROXcnALVrwi8fJ3166aWv1tJQKBgQDTVJ8DSsyfC99C/2cqAN64T/QuLyuLpNIV\n5lC7OkjfTupx3OOPUqH2bGaWfN8OuyNDzxzP6x+ZYaImuhTJ5ba/N15l933MD1mJ\n7rM4O7jNfBZ34QPATsfMZlSePRVsjMo+UqF0b924vUbnaChRyPZJz26e8O42NEs/\nZfQ8iq4CxQKBgQC1Bbt8y9yRmU0ubs51o5C5PFfPQroi0fHXPScCjlLZd4z9CbB5\nSrmPEgRpTDkpPxAqZwn+96yp9DjeA0D0iTfjbbdNigbFyzVp6GQ5AHGYldxh9Mba\n9Uw8jOL6xoL+MiafMFwtDLyhZYsKhT4fhFbOQxh8/MquoTCj1ZndhlOw1QKBgQCw\nZS7BQbsgenll4+eJkOZWtC4eKrNPQUk2jGMQlGrlMmrQlc6///o+xWav8BUDp8Kc\nxBDJn/llPrBpYOMfTwXGAAJkXDt9i8ZyMnMX2gm8QvpCH+jQqTFudG/nEReD3tSl\nRrWLiiBpJlw7pZ4Z/gNNwr4UHwjG58lzZreBnUP3/QKBgQCgl8FRAaZA8mBWtwc3\n+l9HZuBvILarTSPQVTi+mMyMKxTQXt8lhmiAj6RRPKJU+dTsR1lruGvWQC3wfImN\n2w+gztKUHvvAiNDX+D0R3uDE1nihjbuJ5VZFzVFgTAPbsDJ76xNJRbruMoKZj/kc\npO4Ea0Q7QCyLFO2/c97ot9vpAQ==\n-----END PRIVATE KEY-----\n",
-            "client_email" => "firebase-adminsdk-srhhx@pco-app-3d42d.iam.gserviceaccount.com",
-            "client_id" => "116845123364975543983",
-            "auth_uri" => "https://accounts.google.com/o/oauth2/auth",
-            "token_uri" => "https://oauth2.googleapis.com/token",
-            "auth_provider_x509_cert_url" => "https://www.googleapis.com/oauth2/v1/certs",
-            "client_x509_cert_url" => "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-srhhx%40pco-app-3d42d.iam.gserviceaccount.com",
-            "universe_domain" => "googleapis.com"
-        ];
+            $firebaseConfig = $this->firebaseConfigService->getFCMConfig();
+            if ( ! $firebaseConfig) {
+                Log::warning('No Firebase configuration available');
+                return; // No Firebase configuration available
+            }
 
-        if (isset($key['project_id'])) {
-            $url = 'https://fcm.googleapis.com/v1/projects/' . $key['project_id'] . '/messages:send';
+            // Validate required fields
+            $requiredFields = ['project_id', 'client_email', 'token_uri', 'private_key'];
+            foreach ($requiredFields as $field) {
+                if (empty($firebaseConfig[$field])) {
+                    Log::error("Missing required Firebase field: {$field}");
+                    return;
+                }
+            }
+
+            $messageData = [
+                'message' => [
+                    'token' => $fcmToken,
+                    'data' => [
+                        'title' => (string) $data['title'],
+                        'body' => (string) $data['description'],
+                        'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
+                    ],
+                    'notification' => [
+                        'title' => (string) $data['title'],
+                        'body' => (string) $data['description'],
+                    ],
+                    'android' => [
+                        'priority' => 'high',
+                        'notification' => [
+                            'sound' => 'default',
+                            'channel_id' => 'default',
+                        ],
+                    ],
+                    'apns' => [
+                        'headers' => [
+                            'apns-priority' => '10',
+                        ],
+                        'payload' => [
+                            'aps' => [
+                                'sound' => 'default',
+                                'badge' => 1,
+                            ],
+                        ],
+                    ],
+                ],
+            ];
+
+            $url = 'https://fcm.googleapis.com/v1/projects/' . $firebaseConfig['project_id'] . '/messages:send';
+
+            // Get access token
+            $accessToken = $this->getAccessToken($firebaseConfig);
+
             $headers = [
-                'Authorization' => 'Bearer ' . $this->getAccessToken($key),
+                'Authorization' => 'Bearer ' . $accessToken,
                 'Content-Type' => 'application/json',
             ];
 
-            try {
-                return Http::withHeaders($headers)->post($url, $data);
-            } catch (Exception $exception) {
+            Log::info('Sending Firebase push notification', [
+                'user_id' => $this->userId,
+                'fcm_token' => mb_substr($fcmToken, 0, 20) . '...',
+                'title' => $data['title']
+            ]);
+
+            $response = Http::timeout(30)->withHeaders($headers)->post($url, $messageData);
+
+            if ($response->successful()) {
+                Log::info('Firebase push notification sent successfully', [
+                    'user_id' => $this->userId,
+                    'response' => $response->json()
+                ]);
+                return $response;
             }
+            Log::error('Firebase push notification failed', [
+                'user_id' => $this->userId,
+                'status' => $response->status(),
+                'response' => $response->body()
+            ]);
+
+            // Handle specific Firebase errors
+            $errorBody = $response->json();
+            if (isset($errorBody['error']['message'])) {
+                Log::error('Firebase error: ' . $errorBody['error']['message']);
+            }
+
+        } catch (Exception $exception) {
+            Log::error('Firebase push notification exception', [
+                'user_id' => $this->userId,
+                'error' => $exception->getMessage(),
+                'trace' => $exception->getTraceAsString()
+            ]);
         }
     }
 
     /**
-     * @throws ConnectionException
+     * Generate Firebase access token using JWT authentication.
+     *
+     * Creates a JWT token using the Firebase service account credentials
+     * and exchanges it for an access token that can be used to authenticate
+     * with Firebase Cloud Messaging API.
+     *
+     * @param array $firebaseConfig The Firebase configuration containing credentials
+     * @return string The access token for Firebase API authentication
+     * @throws ConnectionException When there's a connection error with Google OAuth API
      */
-    public function getAccessToken($key): string
+    public function getAccessToken($firebaseConfig): string
     {
-        $jwtToken = [
-            'iss' => $key['client_email'],
-            'scope' => 'https://www.googleapis.com/auth/firebase.messaging',
-            'aud' => 'https://oauth2.googleapis.com/token',
-            'exp' => time() + 3600,
-            'iat' => time(),
-        ];
-        $jwtHeader = base64_encode(json_encode(['alg' => 'RS256', 'typ' => 'JWT']));
-        $jwtPayload = base64_encode(json_encode($jwtToken));
-        $unsignedJwt = $jwtHeader . '.' . $jwtPayload;
-        openssl_sign($unsignedJwt, $signature, $key['private_key'], OPENSSL_ALGO_SHA256);
-        $jwt = $unsignedJwt . '.' . base64_encode($signature);
+        try {
+            $jwtToken = [
+                'iss' => $firebaseConfig['client_email'],
+                'scope' => 'https://www.googleapis.com/auth/firebase.messaging',
+                'aud' => $firebaseConfig['token_uri'],
+                'exp' => time() + 3600,
+                'iat' => time(),
+            ];
 
-        $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
-            'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-            'assertion' => $jwt,
-        ]);
+            $jwtHeader = base64_encode(json_encode(['alg' => 'RS256', 'typ' => 'JWT']));
+            $jwtPayload = base64_encode(json_encode($jwtToken));
+            $unsignedJwt = $jwtHeader . '.' . $jwtPayload;
 
-        return $response->json('access_token');
+            // Ensure private key is properly formatted
+            $privateKey = $firebaseConfig['private_key'];
+            if ( ! str_contains($privateKey, '-----BEGIN PRIVATE KEY-----')) {
+                $privateKey = "-----BEGIN PRIVATE KEY-----\n" . $privateKey . "\n-----END PRIVATE KEY-----";
+            }
+
+            $signature = '';
+            if ( ! openssl_sign($unsignedJwt, $signature, $privateKey, OPENSSL_ALGO_SHA256)) {
+                throw new Exception('Failed to sign JWT token');
+            }
+
+            $jwt = $unsignedJwt . '.' . base64_encode($signature);
+
+            $response = Http::timeout(30)->asForm()->post($firebaseConfig['token_uri'], [
+                'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+                'assertion' => $jwt,
+            ]);
+
+            if ( ! $response->successful()) {
+                Log::error('Firebase token request failed', [
+                    'status' => $response->status(),
+                    'body' => $response->body()
+                ]);
+                throw new Exception('Failed to get Firebase access token: ' . $response->body());
+            }
+
+            $accessToken = $response->json('access_token');
+            if ( ! $accessToken) {
+                throw new Exception('No access token received from Firebase');
+            }
+
+            return $accessToken;
+        } catch (Exception $e) {
+            Log::error('Firebase access token generation failed: ' . $e->getMessage());
+            throw $e;
+        }
     }
 }
