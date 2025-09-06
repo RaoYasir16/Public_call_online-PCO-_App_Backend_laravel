@@ -78,9 +78,22 @@ class FreelancerRequestService extends BaseService
                     'about' => $freelancerRequest->data['about'],
                     'whatsapp_number' => $freelancerRequest->data['whatsapp_number'],
                 ]);
-                // TODO:: Generate Notification
+
+                // Create user notification
+                $this->notificationService->createUserNotification(
+                    'Freelancer Request Approved',
+                    'Your freelancer request has been approved! You can now start accepting bookings.',
+                    $user->id
+                );
+            } else {
+                // For rejected requests
+                $user = $freelancerRequest->user;
+                $this->notificationService->createUserNotification(
+                    'Freelancer Request Rejected',
+                    'Your freelancer request has been rejected. ' . ($data['notes'] ?? 'Please contact support for more information.'),
+                    $user->id
+                );
             }
-            // TODO:: Generate Notification
 
 
             // Update Request

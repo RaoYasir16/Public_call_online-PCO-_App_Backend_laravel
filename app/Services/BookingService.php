@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\Booking\StatusEnum;
-use App\Jobs\GenerateNotification;
 use App\Models\Booking;
 use App\Repositories\BookingRepository;
 use Exception;
@@ -14,11 +13,21 @@ use Illuminate\Support\Facades\Storage;
 class BookingService extends BaseService
 {
     /**
-     * Constructor
+     * @var NotificationService $notificationService
      */
-    public function __construct(BookingRepository $baseRepository)
+    private NotificationService $notificationService;
+
+    /**
+     * Constructor
+     *
+     * @param BookingRepository $baseRepository
+     * @param NotificationService $notificationService
+     * @return void
+     */
+    public function __construct(BookingRepository $baseRepository, NotificationService $notificationService)
     {
         parent::__construct($baseRepository);
+        $this->notificationService = $notificationService;
     }
 
     public function createBooking(array $data, int $userId): ?Model
@@ -40,7 +49,8 @@ class BookingService extends BaseService
             $booking = $this->update($booking->id, ['attachments' => $attachmentsList]);
         }
 
-        GenerateNotification::dispatch(
+        // Notify the freelancer
+        $this->notificationService->createUserNotification(
             'New Booking Request',
             $booking->user->name . ' has requested for a new booking',
             $data['freelancer_id'],
@@ -106,7 +116,6 @@ class BookingService extends BaseService
 
                     // Update the booking
                     $booking = $this->update($booking->id, $data);
-
                 } elseif ($booking->freelancer_id === $userId) {
                     // Freelancer can only Accept or Reject a pending appointment
                     if (isset($data['status'])) {
@@ -128,12 +137,12 @@ class BookingService extends BaseService
 
         $title = 'Booking Updated';
         $description = 'Booking ' . $booking->booking_id . ' has been updated. Check your bookings for further details';
-        GenerateNotification::dispatch(
+        $this->notificationService->createUserNotification(
             $title,
             $description,
             $booking->freelancer_id,
         );
-        GenerateNotification::dispatch(
+        $this->notificationService->createUserNotification(
             $title,
             $description,
             $userId,

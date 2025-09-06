@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Notification;
+use App\Jobs\GenerateNotification;
 use App\Repositories\NotificationRepository;
 
 class NotificationService extends BaseService
@@ -22,16 +22,32 @@ class NotificationService extends BaseService
      *
      * @param string $title
      * @param string $description
-     * @return Notification
+     * @return void
      */
-    public function createAdminNotification(string $title, string $description): Notification
+    public function createAdminNotification(string $title, string $description): void
     {
-        return $this->create([
-            'user_id' => null, // null means it's for admins
-            'title' => $title,
-            'description' => $description,
-            'status' => 0, // 0 = unread
-        ]);
+        GenerateNotification::dispatch(
+            $title,
+            $description,
+            null // null means it's for admins
+        );
+    }
+
+    /**
+     * Create user notification
+     *
+     * @param string $title
+     * @param string $description
+     * @param int $userId
+     * @return void
+     */
+    public function createUserNotification(string $title, string $description, int $userId): void
+    {
+        GenerateNotification::dispatch(
+            $title,
+            $description,
+            $userId
+        );
     }
 
     /**
@@ -147,6 +163,4 @@ class NotificationService extends BaseService
 
         return false;
     }
-
-
 }
