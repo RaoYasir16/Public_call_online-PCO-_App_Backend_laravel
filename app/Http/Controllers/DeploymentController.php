@@ -15,9 +15,15 @@ class DeploymentController extends Controller
         $status = 200;
         $message = "Deployment initiated";
 
-        $messagesData[] = "Starting simple deployment...";
+        $messagesData[] = "=== ULTRA SIMPLE DEPLOYMENT ===";
+        $messagesData[] = "Starting deployment at: " . now();
 
         try {
+            // Clear any caches first
+            $messagesData[] = "Clearing caches...";
+            $cacheClear = shell_exec("cd " . base_path() . " && php artisan cache:clear 2>&1");
+            $messagesData[] = "Cache clear output: " . ($cacheClear ?: 'No output');
+
             // Get the deployment script path
             $scriptPath = base_path('.bash/deploy-web.sh');
 
@@ -29,6 +35,8 @@ class DeploymentController extends Controller
             $messagesData[] = "Script found: {$scriptPath}";
             $messagesData[] = "Current directory: " . getcwd();
             $messagesData[] = "Current user: " . get_current_user();
+            $messagesData[] = "PHP version: " . PHP_VERSION;
+            $messagesData[] = "shell_exec available: " . (function_exists('shell_exec') ? 'YES' : 'NO');
 
             // Try the simplest possible execution - just run the script directly
             $command = "cd " . base_path() . " && bash " . $scriptPath . " 2>&1";
@@ -38,19 +46,32 @@ class DeploymentController extends Controller
             $output = shell_exec($command);
 
             if (null === $output) {
-                throw new Exception("shell_exec returned null - command may have failed");
+                $messagesData[] = "shell_exec returned null - trying alternative method";
+
+                // Try exec as fallback
+                if (function_exists('exec')) {
+                    $outputArray = [];
+                    exec($command, $outputArray, $exitCode);
+                    $output = implode("\n", $outputArray);
+                    $messagesData[] = "exec() result: " . $output;
+                    $messagesData[] = "exec() exit code: " . $exitCode;
+                } else {
+                    throw new Exception("Both shell_exec and exec are not available");
+                }
             }
 
             $messagesData[] = "Command executed successfully";
             $messagesData[] = "Output: " . $output;
-            $messagesData[] = "Deployment completed";
+            $messagesData[] = "Deployment completed at: " . now();
 
-            Log::info('Simple deployment completed', $messagesData);
+            Log::info('Ultra simple deployment completed', $messagesData);
         } catch (Throwable $e) {
             $status = 500;
             $message = "Deployment failed";
             $messagesData[] = "Error: " . $e->getMessage();
-            Log::error('Simple deployment failed', $messagesData);
+            $messagesData[] = "Error file: " . $e->getFile() . ":" . $e->getLine();
+            $messagesData[] = "Error trace: " . $e->getTraceAsString();
+            Log::error('Ultra simple deployment failed', $messagesData);
         }
 
         return response()->json([
