@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Freelancer\RequestStatusEnum;
 use App\Enums\User\UserTypeEnum;
+use App\Events\FreelancerRequestStatusUpdatedEvent;
 use App\Repositories\FreelancerRequestRepository;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -97,8 +98,11 @@ class FreelancerRequestService extends BaseService
 
 
             // Update Request
-            $this->update($requestId, $data);
+            $freelancerRequest = $this->update($requestId, $data);
             DB::commit();
+
+            // Broadcast the status update
+            broadcast(new FreelancerRequestStatusUpdatedEvent($freelancerRequest));
         } catch (Exception $e) {
             DB::rollBack();
             throw $e;
