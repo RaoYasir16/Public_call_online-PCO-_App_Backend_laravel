@@ -85,7 +85,7 @@ class DashboardService
             'Total Customers' => $this->userService->allWhere([['user_type', '=', UserTypeEnum::CUSTOMER->value]])->count(),
             'Total Categories' => $this->freelancerCategoryService->all()->count(),
             'Pending Requests' => $this->freelancerRequestService->allWhere([['status', '=', 'pending']])->count() +
-                                 $this->freelancerProfileUpdateRequestService->allWhere([['status', '=', 'pending']])->count(),
+                $this->freelancerProfileUpdateRequestService->allWhere([['status', '=', 'pending']])->count(),
         ];
     }
 
@@ -221,7 +221,7 @@ class DashboardService
             $activities[] = [
                 'type' => 'pending_request',
                 'title' => 'New Freelancer Request',
-                'description' => 'Request from ' . $request->user->name . ' for ' . $categoryName,
+                'description' => 'Request from ' . $request->user?->name . ' for ' . $categoryName,
                 'time' => $request->created_at->diffForHumans(),
                 'color' => 'warning',
                 'icon' => 'ti ti-clock'
