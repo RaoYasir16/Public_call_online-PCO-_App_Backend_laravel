@@ -118,14 +118,14 @@
                         <div>Social Login</div>
                     </a>
                 </li>
-                <li class="menu-item {{ request()->routeIs('admin.system-settings.others') ? 'active' : '' }}">
-                    <a href="{{ route('admin.system-settings.others') }}" class="menu-link">
-                        <div>Other</div>
-                    </a>
-                </li>
                 <li class="menu-item {{ request()->routeIs('admin.system-settings.notifications') ? 'active' : '' }}">
                     <a href="{{ route('admin.system-settings.notifications') }}" class="menu-link">
                         <div>Notifications</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ request()->routeIs('admin.system-settings.others') ? 'active' : '' }}">
+                    <a href="{{ route('admin.system-settings.others') }}" class="menu-link">
+                        <div>Other</div>
                     </a>
                 </li>
             </ul>
