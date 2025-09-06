@@ -150,4 +150,19 @@ class BookingService extends BaseService
 
         return $booking;
     }
+
+    /**
+     * Get count of active bookings for a user
+     *
+     * @param int $userId
+     * @return int
+     */
+    public function getActiveBookingsCount(int $userId): int
+    {
+        return $this->allWhere([
+            ['freelancer_id', '=', $userId],
+            ['user_id', '=', $userId],
+            ['status', 'in', [StatusEnum::PENDING->value, StatusEnum::CONFIRMED->value]],
+        ])->count();
+    }
 }

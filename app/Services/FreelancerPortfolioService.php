@@ -57,4 +57,32 @@ class FreelancerPortfolioService extends BaseService
 
         $portfolio->delete();
     }
+
+    /**
+     * Clean up user portfolio data for account deletion
+     *
+     * @param int $userId
+     * @return void
+     */
+    public function cleanupUserPortfolio(int $userId): void
+    {
+        $this->allWhere([['freelancer_id', '=', $userId]])->delete();
+    }
+
+    /**
+     * Clean up user portfolio files for account deletion
+     *
+     * @param int $userId
+     * @return void
+     */
+    public function cleanupUserFiles(int $userId): void
+    {
+        $portfolioItems = $this->allWhere([['freelancer_id', '=', $userId]]);
+
+        foreach ($portfolioItems as $item) {
+            if ($item->image && Storage::disk('public')->exists($item->image)) {
+                Storage::disk('public')->delete($item->image);
+            }
+        }
+    }
 }

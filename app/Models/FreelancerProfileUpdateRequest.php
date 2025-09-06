@@ -30,8 +30,7 @@ class FreelancerProfileUpdateRequest extends Model
      *
      * @var array
      */
-    protected $appends = [
-    ];
+    protected $appends = [];
 
     /**
      * Log Activity

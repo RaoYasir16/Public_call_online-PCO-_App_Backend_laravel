@@ -25,6 +25,11 @@ Route::prefix('auth')->group(function (): void {
 });
 Route::middleware('auth:sanctum')->group(function (): void {
 
+    // Account Management
+    Route::prefix('account')->group(function (): void {
+        Route::post('delete', [App\Http\Controllers\API\DeleteAccountController::class, 'deleteAccount']);
+    });
+
     // Google Map
     Route::get('mapapi/geocode-api', [App\Http\Controllers\API\GoogleMapController::class, 'geocodeApi']);
 
@@ -68,7 +73,6 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::prefix('bookings')->group(function (): void {
             Route::get('/', [App\Http\Controllers\API\FreelancerBookingController::class, 'index']);
         });
-
     });
 
     Route::prefix('bookings')->group(function (): void {
@@ -115,5 +119,4 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
         return Illuminate\Support\Facades\Broadcast::auth($request);
     });
-
 });

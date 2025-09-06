@@ -46,7 +46,6 @@ class FreelancerProfileUpdateRequestService extends BaseService
             unset($data['image']);
         } else {
             unset($data['profile_picture'], $data['image']);
-
         }
 
         if ($exitingPendingRequest) {
@@ -160,5 +159,23 @@ class FreelancerProfileUpdateRequestService extends BaseService
             DB::rollBack();
             throw $exception;
         }
+    }
+
+    /**
+     * Clean up user profile update requests for account deletion
+     *
+     * @param int $userId
+     * @return void
+     */
+    public function cleanupUserRequests(int $userId): void
+    {
+        $this->updateWhere([['user_id', '=', $userId]], [
+            'data' => [
+                'name' => 'Deleted Profile Update Request',
+                'email' => 'Deleted Profile Update Request',
+                'phone' => 'Deleted Profile Update Request',
+                'image' => 'Deleted Profile Update Request',
+            ],
+        ]);
     }
 }
