@@ -50,10 +50,6 @@ class SystemSettingSeeder extends Seeder
                 $value = false;
             } elseif (SystemSettingEnum::TIME_FORMAT === $case) {
                 $value = 12;
-            } elseif (SystemSettingEnum::CURRENCY_SYMBOL === $case) {
-                $value = '$';
-            } elseif (SystemSettingEnum::CURRENCY_SYMBOL_POSITION === $case) {
-                $value = 'left';
             } elseif (SystemSettingEnum::PLAY_STORE_CONFIG === $case) {
                 $value = json_encode([
                     "status" => true,

@@ -34,29 +34,6 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title">Currency Settings</h5>
-                    </div>
-                    <div class="card-body">
-                        @include('admin.partials.inputs.input-field', [
-                           'name' => \App\Enums\SystemSettingEnum::CURRENCY_SYMBOL->value,
-                           'label' => \App\Enums\SystemSettingEnum::CURRENCY_SYMBOL->label(),
-                           'required' => true,
-                           'value' => $otherSettings->where('key', \App\Enums\SystemSettingEnum::CURRENCY_SYMBOL)->first()?->value
-                           ])
-                        <br>
-                        @include('admin.partials.selects.select-field', [
-                           'name' => \App\Enums\SystemSettingEnum::CURRENCY_SYMBOL_POSITION->value,
-                           'label' => \App\Enums\SystemSettingEnum::CURRENCY_SYMBOL_POSITION->label(),
-                           'required' => true,
-                           'options' => ['left' => 'Left', 'right' => 'Right'],
-                           'value' => $otherSettings->where('key', \App\Enums\SystemSettingEnum::CURRENCY_SYMBOL_POSITION)->first()?->value
-                          ])
-                    </div>
-                </div>
-            </div>
             <div class="col-md-12 d-flex justify-content-end">
                 <button type="submit" class="btn btn-primary me-sm-3 me-1">Submit</button>
             </div>

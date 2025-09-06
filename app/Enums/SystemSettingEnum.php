@@ -28,8 +28,6 @@ enum SystemSettingEnum: string
     // Other Settings Enums
     case MAINTENANCE_MODE = 'maintenance_mode';
     case TIME_FORMAT = 'time_format';
-    case CURRENCY_SYMBOL_POSITION = 'currency_symbol_position';
-    case CURRENCY_SYMBOL = 'currency_symbol';
 
     // Notification Settings Enums
     case FIREBASE_CONFIG = 'firebase_config';
@@ -100,9 +98,7 @@ enum SystemSettingEnum: string
     public static function otherSettings(): array
     {
         return [
-            self::TIME_FORMAT,
-            self::CURRENCY_SYMBOL,
-            self::CURRENCY_SYMBOL_POSITION
+            self::TIME_FORMAT
         ];
     }
 
@@ -136,8 +132,6 @@ enum SystemSettingEnum: string
             self::GOOGLE_LOGIN_CONFIG => "Google Login Config",
             self::MAINTENANCE_MODE => "Maintenance Mode",
             self::TIME_FORMAT => "Time Format",
-            self::CURRENCY_SYMBOL_POSITION => "Currency Symbol Position",
-            self::CURRENCY_SYMBOL => "Currency Symbol",
             self::FIREBASE_CONFIG => "Firebase Configuration",
         };
     }

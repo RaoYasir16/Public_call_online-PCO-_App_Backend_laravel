@@ -27,8 +27,6 @@ class OtherSettingRequest extends FormRequest
     {
         return [
             SystemSettingEnum::TIME_FORMAT->value => 'required|in:12,24',
-            SystemSettingEnum::CURRENCY_SYMBOL->value => 'required|string|max:5',
-            SystemSettingEnum::CURRENCY_SYMBOL_POSITION->value => 'required|in:left,right',
         ];
     }
 }
