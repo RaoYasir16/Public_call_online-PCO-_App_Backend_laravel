@@ -10,9 +10,12 @@ use App\Http\Requests\Admin\FreelancerRequest;
 use App\Models\User;
 use App\Services\CityService;
 use App\Services\CountryService;
+use App\Services\DeleteAccountService;
 use App\Services\UserService;
+use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class FreelancerController extends Controller
@@ -20,15 +23,17 @@ class FreelancerController extends Controller
     private UserService $service;
     private CountryService $countryService;
     private CityService $cityService;
+    private DeleteAccountService $deleteAccountService;
 
     /**
      * Constructor
      */
-    public function __construct(UserService $service, CountryService $countryService, CityService $cityService)
+    public function __construct(UserService $service, CountryService $countryService, CityService $cityService, DeleteAccountService $deleteAccountService)
     {
         $this->service = $service;
         $this->countryService = $countryService;
         $this->cityService = $cityService;
+        $this->deleteAccountService = $deleteAccountService;
     }
 
     /**
@@ -147,9 +152,43 @@ class FreelancerController extends Controller
     public function destroy(string $id)
     {
         if (request()->ajax()) {
-            $this->service->delete($id);
+            try {
+                $user = $this->service->findOrFail($id);
 
-            return $this->returnJsonResponse('Record Deleted Successfully');
+                // Check if user can be deleted
+                $canDelete = $this->deleteAccountService->canDeleteUser($user);
+
+                if ( ! $canDelete['can_delete']) {
+                    return $this->returnJsonResponse(
+                        message: 'Cannot delete user: ' . $canDelete['reason'],
+                        status: 422
+                    );
+                }
+
+                // Delete the user account using DeleteAccountService
+                $result = $this->deleteAccountService->deleteUserAccount($user);
+
+                Log::info('Admin deleted freelancer account', [
+                    'admin_id' => auth('admin')->id(),
+                    'deleted_user_id' => $user->id,
+                    'deleted_user_email' => $user->email,
+                ]);
+
+                return $this->returnJsonResponse('Freelancer account deleted successfully');
+
+            } catch (Exception $e) {
+                Log::error('Admin freelancer deletion failed', [
+                    'admin_id' => auth('admin')->id(),
+                    'user_id' => $id,
+                    'error' => $e->getMessage()
+                ]);
+
+                return $this->returnJsonResponse(
+                    message: 'Failed to delete freelancer account: ' . $e->getMessage(),
+                    status: 500,
+                    success: false
+                );
+            }
         }
         abort(404);
     }

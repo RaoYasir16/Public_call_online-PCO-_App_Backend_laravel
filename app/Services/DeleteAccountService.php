@@ -131,7 +131,7 @@ class DeleteAccountService extends BaseService
     {
         // Clean up freelancer details (keep for stats but mark as inactive)
         if ($user->freelancerDetail) {
-            $user->freelancerDetail->update([
+            $user->freelancerDetail?->update([
                 'bio' => 'This profile has been deleted',
                 'skills' => null,
                 'hourly_rate' => null,

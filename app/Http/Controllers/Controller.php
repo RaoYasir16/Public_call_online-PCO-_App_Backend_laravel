@@ -15,14 +15,15 @@ abstract class Controller
         string $message = 'Request Processed Successfully',
         mixed  $data = [],
         bool   $onlyData = false,
-        int    $status = 200
+        int    $status = 200,
+        bool   $success = true
     ): JsonResponse {
         if ($onlyData) {
-            return response()->json($data, 200);
+            return response()->json($data, $status);
         }
         return response()->json(array_merge([
-            'success' => true,
+            'success' => $success,
             'message' => $message,
-        ], $data), 200);
+        ], $data), $status);
     }
 }
