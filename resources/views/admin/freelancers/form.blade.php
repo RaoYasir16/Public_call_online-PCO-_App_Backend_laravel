@@ -6,64 +6,76 @@
     @method($actionMethod)
     <div class="col-md-6">
         @include('admin.partials.selects.select-field', [
-            'name' => 'country_id',
-            'value' => isset($item) ? $item->country_id : '',
-            'label' => 'Country',
-            'required' => true,
-            'options' => $countries
+        'name' => 'country_id',
+        'value' => isset($item) ? $item->country_id : '',
+        'label' => 'Country',
+        'required' => true,
+        'options' => $countries
         ])
     </div>
     <div class="col-md-6">
         @include('admin.partials.selects.select-field', [
-            'name' => 'city_id',
-            'value' => isset($item) ? $item->city_id : '',
-            'label' => 'City',
-            'required' => true,
-            'options' => $cities
+        'name' => 'city_id',
+        'value' => isset($item) ? $item->city_id : '',
+        'label' => 'City',
+        'required' => true,
+        'options' => $cities
         ])
     </div>
     <div class="col-12 col-md-12">
         @include('admin.partials.inputs.input-field', [
-            'name' => 'name',
-            'value' => isset($item) ? $item->name : '',
-            'label' => 'Name',
-            'required' => true
+        'name' => 'name',
+        'value' => isset($item) ? $item->name : '',
+        'label' => 'Name',
+        'required' => true
         ])
     </div>
     <div class="col-12 col-md-12">
         @include('admin.partials.inputs.input-field', [
-            'name' => 'phone',
-            'value' => isset($item) ? $item->phone : '',
-            'label' => 'Phone',
-            'required' => true
+        'name' => 'phone',
+        'value' => isset($item) ? $item->phone : '',
+        'label' => 'Phone',
+        'required' => true
         ])
     </div>
     <div class="col-12 col-md-6">
         @include('admin.partials.inputs.input-field', [
-            'name' => 'email',
-            'value' => isset($item) ? $item?->email : '',
-            'label' => 'Email',
-            'required' => true,
-            'type' => 'email'
+        'name' => 'email',
+        'value' => isset($item) ? $item?->email : '',
+        'label' => 'Email',
+        'required' => true,
+        'type' => 'email'
         ])
     </div>
     <div class="col-12 col-md-6">
         @include('admin.partials.inputs.input-field', [
-            'name' => 'password',
-            'value' => '',
-            'label' => 'Password',
-            'required' => !isset($item),
-            'type' => 'password'
+        'name' => 'password',
+        'value' => '',
+        'label' => 'Password',
+        'required' => !isset($item),
+        'type' => 'password'
+        ])
+    </div>
+    <div class="col-12 col-md-6">
+        @include('admin.partials.selects.select-field', [
+        'name' => 'promoted',
+        'value' => isset($item) && $item->freelancerDetail ? $item->freelancerDetail->promoted : '',
+        'label' => 'Promoted Status',
+        'required' => true,
+        'options' => [
+        'Promoted' => 'Promoted',
+        'Not Promoted' => 'Not Promoted'
+        ]
         ])
     </div>
     <div class="col-12 col-md-6">
         @include('admin.partials.inputs.input-field', [
-            'name' => 'profile_picture',
-            'value' => isset($item) ? $item->profile_picture_url : '',
-            'label' => 'Profile Picture',
-            'required' => !isset($item),
-            'type' => 'file',
-            'isPicture' => true
+        'name' => 'profile_picture',
+        'value' => isset($item) ? $item->profile_picture_url : '',
+        'label' => 'Profile Picture',
+        'required' => !isset($item),
+        'type' => 'file',
+        'isPicture' => true
         ])
         <div class="form-text text-muted">
             <small>

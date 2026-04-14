@@ -69,10 +69,10 @@ class User extends Authenticatable implements MustVerifyEmail
     /**
      * Get Profile Picture Url
      */
-    public function getProfilePictureUrlAttribute(): string
+    public function getProfilePictureUrlAttribute($value): string
     {
         if (Storage::disk('public')->exists($this->profile_picture)) {
-            return asset(Storage::disk('public')->url($this->profile_picture));
+            return url($this->profile_picture);
         }
 
         return asset('assets/admin/img/avatars/no-avatar.png');
@@ -83,7 +83,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function freelancerRegistrationRequest(): HasOne
     {
-        return $this->hasOne(FreelancerRequest::class);
+        return $this->hasOne(FreelancerRequest::class)->latestOfMany();
     }
 
     /**

@@ -27,35 +27,82 @@ class FreelancerRequestDataTable extends DataTable
             ->editColumn('updated_at', fn ($query) => Carbon::parse($query->updated_at)->format('Y-m-d H:i a'))
             ->editColumn('status', fn ($query) => "<div class='badge {$query->status->color()}'>{$query->status->label()}</div>")
             ->addColumn('details', function ($query) {
-                $categoryName = $query->category_name ?? 'N/A';
+                $categoryName = $query->category_name ?? ($query->data['other_category'] ?? 'N/A');
                 return '<div><b>Category:</b> ' . $categoryName . '</div>' .
-                    '<div><b>About:</b> ' . ($query->data['about'] ?? '') . '</div>';
+                    '<div><b>About:</b> ' . ($query->data['about'] ?? 'N/A') . '</div>';
             })
-            ->addColumn('action', fn ($query) => RequestStatusEnum::APPROVED !== $query->status ? view('admin.freelancer-requests.action') : '')
+            // 👇 Ye new line add karo
+            ->editColumn('price', function ($query) {
+                // JSON data me se price nikalo (agar exist kare)
+                $price = $query->data['price'] ?? null;
+    
+                // Agar price nahi mila ya empty hai → 0 return karo
+                return $price ? number_format($price) : '0';
+            })
+            ->editColumn('per_side', function ($query) {
+                // JSON data me se price nikalo (agar exist kare)
+                $price = $query->data['per_side'] ?? null;
+    
+                // Agar price nahi mila ya empty hai → 0 return karo
+                return $price ? number_format($price) : '0';
+            })
+            // ->addColumn('action', fn ($query) => RequestStatusEnum::APPROVED !== $query->status ? view('admin.freelancer-requests.action') : '')
+            ->addColumn('action', fn ($query) => view('admin.freelancer-requests.action'))
             ->filterColumn('user_name', function ($query, $keyword): void {
                 $query->where('users.name', 'like', "%{$keyword}%");
             })
-            ->filterColumn('user_phone', function ($query, $keyword): void {
+            // user_phone search
+            ->filterColumn('user_phone', function($query, $keyword) {
                 $query->where('users.phone', 'like', "%{$keyword}%");
             })
-            ->filterColumn('user_email', function ($query, $keyword): void {
+            // user_email search
+            ->filterColumn('user_email', function($query, $keyword) {
                 $query->where('users.email', 'like', "%{$keyword}%");
             })
-            ->filterColumn('category_name', function ($query, $keyword): void {
-                $query->where('freelancer_categories.name', 'like', "%{$keyword}%");
+            // category_name search
+            // ->filterColumn('category_name', function($query, $keyword) {
+            //     $query->where('freelancer_categories.name', 'like', "%{$keyword}%");
+            // })
+
+            ->filterColumn('category_name', function($query, $keyword) {
+
+                $query->where(function ($q) use ($keyword) {
+            
+                    $q->where('freelancer_categories.name', 'like', "%{$keyword}%");
+            
+                    $q->orWhereRaw(
+                        "JSON_UNQUOTE(JSON_EXTRACT(freelancer_requests.data, '$.other_category')) LIKE ?",
+                        ["%{$keyword}%"]
+                    );
+            
+                });
+            
             })
-            ->filterColumn('status', function ($query, $keyword): void {
-                $query->where('freelancer_requests.status', 'like', "%{$keyword}%");
+
+            ->editColumn('category_name', function ($query) {
+
+                if (!empty($query->category_name)) {
+                    return $query->category_name;
+                }
+            
+                if (!empty($query->data['other_category'])) {
+                    return '<span class="badge bg-info">Other: ' . $query->data['other_category'] . '</span>';
+                }
+            
+                return 'N/A';
             })
-            ->filterColumn('created_at', function ($query, $keyword): void {
-                $query->where('freelancer_requests.created_at', 'like', "%{$keyword}%");
+            
+            // price search (JSON field)
+            ->filterColumn('price', function($query, $keyword) {
+                $query->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(freelancer_requests.data, '$.price')) LIKE ?", ["%{$keyword}%"]);
             })
-            ->filterColumn('updated_at', function ($query, $keyword): void {
-                $query->where('freelancer_requests.updated_at', 'like', "%{$keyword}%");
+            ->filterColumn('per_side', function($query, $keyword) {
+                $query->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(freelancer_requests.data, '$.per_side')) LIKE ?", ["%{$keyword}%"]);
             })
-            ->rawColumns(['action', 'status', 'details'])
+            ->rawColumns(['action', 'status', 'details', 'category_name'])
             ->setRowId('id');
     }
+    
 
     /**
      * Get the query source of dataTable.
@@ -112,6 +159,14 @@ class FreelancerRequestDataTable extends DataTable
                 ->orderable(true),
             Column::make('category_name')
                 ->title('Category')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('price')
+                ->title('Price')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('per_side')
+                ->title('Per Side')
                 ->searchable(true)
                 ->orderable(true),
             Column::computed('details')

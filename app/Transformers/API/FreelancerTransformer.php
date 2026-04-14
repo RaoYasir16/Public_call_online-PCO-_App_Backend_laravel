@@ -27,6 +27,10 @@ class FreelancerTransformer extends TransformerAbstract
             'email' => (string)$model->email,
             'image' => (string)$model->profile_picture_url,
             'about' => (string)$model->freelancerDetail?->about,
+            'cover_picture' => (string)$model->freelancerDetail?->cover_picture,
+            'price' => (string)$model->freelancerDetail?->price,
+            'per_side' => (string)$model->freelancerDetail?->per_side,
+            'per_hour' => (string)$model->freelancerDetail?->per_hour,
             'category_id' => (string)$model->freelancerDetail?->category?->id,
             'category' => (string)$model->freelancerDetail?->category?->name,
             'country' => (string)$model->country?->name,
@@ -47,4 +51,5 @@ class FreelancerTransformer extends TransformerAbstract
             'reviews' => (array)$this->transformCollection($model->reviews->sortByDesc('id')->take(3), ReviewTransformer::class)['data'],
         ];
     }
+
 }

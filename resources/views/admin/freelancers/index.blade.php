@@ -10,14 +10,14 @@
                             Freelancers
                         </h5>
                         <small class="text-muted">
-                            <button
+                            <!-- <button
                                 id="create-new"
                                 type="button"
                                 class="btn btn-primary"
                                 data-bs-toggle="modal"
                                 data-bs-target="#modal">
                                 Create New
-                            </button>
+                            </button> -->
                         </small>
                     </div>
                 </div>

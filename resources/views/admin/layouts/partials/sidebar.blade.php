@@ -81,6 +81,12 @@
                 Customers
             </a>
         </li>
+          <li class="menu-item {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}">
+            <a href="{{ route('admin.banners.index') }}" class="menu-link">
+                <i class="menu-icon tf-icons ti ti-user-heart"></i>
+                Banners
+            </a>
+        </li>
 
         <!-- Admins Management -->
         <li class="menu-header small text-uppercase">

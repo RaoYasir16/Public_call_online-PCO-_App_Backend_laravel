@@ -116,7 +116,7 @@ class FreelancerProfileUpdateRequestService extends BaseService
                     // Store the new image
                     $newImagePath = Storage::disk('public')->putFile(
                         User::PROFILE_PICTURE_STORAGE_DIRECTORY,
-                        $dataToUpdate['image']
+                        $dataToUpdate['profile_picture']
                     );
 
                     // Update user payload with new path

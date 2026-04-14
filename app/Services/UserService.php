@@ -213,7 +213,8 @@ class UserService extends BaseService
     public function forgotPassword(array $data): void
     {
         $user = $this->firstWhere(['email' => $data['email']]);
-        $token = ('local' === config('app.env')) ? 123456 : rand(100000, 999999);
+        // $token = ('local' === config('app.env')) ? 123456 : rand(100000, 999999);
+        $token = rand(100000, 999999);
 
         DB::table('password_reset_tokens')->updateOrInsert(['email' => $data['email']], [
             'token' => $token,

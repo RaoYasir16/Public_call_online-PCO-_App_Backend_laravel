@@ -37,9 +37,14 @@ class RegistrationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'about' => 'required|string',
-            'category_id' => 'required|exists:freelancer_categories,id',
+            'about' => 'nullable|string',
+            'category_id' => 'nullable|exists:freelancer_categories,id|required_without:other_category',
+            'other_category' => 'nullable|string|required_without:category_id',
             'whatsapp_number' => 'required|string',
+            'price' => 'nullable|numeric',
+            'cover_picture' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2024',
+            'per_side' =>'nullable|numeric',
+            'per_hour' => 'nullable|numeric',
         ];
     }
 }

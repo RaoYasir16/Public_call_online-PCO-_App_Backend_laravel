@@ -20,7 +20,7 @@ class ReviewTransformer extends TransformerAbstract
             'booking_id' => (int)$review->booking_id,
             'giver_id' => (int)$review->giver_id,
             'giver_name' => (string)$review->giver?->name ?? "N/A",
-            'giver_image' => (string)$review->giver?->profile_picture_url,
+            'giver_image' => $review->giver?->profile_picture_url, 
             'taker_id' => (int)$review->taker_id,
             'taker_name' => (string)$review->taker?->name ?? "N/A",
             'taker_image' => (string)$review->taker->profile_picture_url,

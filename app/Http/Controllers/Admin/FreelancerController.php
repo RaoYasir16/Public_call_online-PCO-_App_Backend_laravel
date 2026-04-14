@@ -125,26 +125,74 @@ class FreelancerController extends Controller
     /**
      * @return JsonResponse|void
      */
+    // public function update(FreelancerRequest $request, string $id)
+    // {
+    //     if (request()->ajax()) {
+    //         $validatedData = $request->validated();
+    //         if ( ! empty($validatedData['password'])) {
+    //             $validatedData['password'] = Hash::make($validatedData['password']);
+    //         } else {
+    //             unset($validatedData['password']);
+    //         }
+    //         if ( ! empty($validatedData['profile_picture'])) {
+    //             $validatedData['profile_picture'] = Storage::disk('public')->put(User::PROFILE_PICTURE_STORAGE_DIRECTORY, $validatedData['profile_picture']);
+    //         } else {
+    //             unset($validatedData['profile_picture']);
+    //         }
+    //         $this->service->update($id, $validatedData);
+
+    //         return $this->returnJsonResponse('Record Updated Successfully');
+    //     }
+    //     abort(404);
+    // }
+
     public function update(FreelancerRequest $request, string $id)
     {
-        if (request()->ajax()) {
+        if ($request->ajax()) {
             $validatedData = $request->validated();
-            if ( ! empty($validatedData['password'])) {
+    
+            // Password handle
+            if (!empty($validatedData['password'])) {
                 $validatedData['password'] = Hash::make($validatedData['password']);
             } else {
                 unset($validatedData['password']);
             }
-            if ( ! empty($validatedData['profile_picture'])) {
-                $validatedData['profile_picture'] = Storage::disk('public')->put(User::PROFILE_PICTURE_STORAGE_DIRECTORY, $validatedData['profile_picture']);
+    
+            // Profile picture handle
+            if (!empty($validatedData['profile_picture'])) {
+                $validatedData['profile_picture'] = Storage::disk('public')->put(
+                    User::PROFILE_PICTURE_STORAGE_DIRECTORY,
+                    $validatedData['profile_picture']
+                );
             } else {
                 unset($validatedData['profile_picture']);
             }
+    
+            // Update main user data
             $this->service->update($id, $validatedData);
-
+    
+            // Handle promoted status
+            if ($request->filled('promoted')) {
+                $freelancerDetail = \App\Models\FreelancerDetail::where('user_id', $id)->first();
+    
+                if ($freelancerDetail) {
+                    $value = $request->promoted === 'Promoted' ? 'Promoted' : 'Not Promoted';
+    
+                    $freelancerDetail->update([
+                        'promoted' => $value,
+                        'promoted_date' => $value === 'Promoted' ? now() : null,
+                    ]);
+                }
+            }
+    
             return $this->returnJsonResponse('Record Updated Successfully');
         }
+    
         abort(404);
     }
+    
+    
+
 
     /**
      * Remove the specified resource from storage.

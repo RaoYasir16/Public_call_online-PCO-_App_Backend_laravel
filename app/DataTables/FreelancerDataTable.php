@@ -23,18 +23,41 @@ class FreelancerDataTable extends DataTable
     public function dataTable(QueryBuilder $query): EloquentDataTable
     {
         return (new EloquentDataTable($query))
-            ->editColumn('updated_at', fn (User $user) => Carbon::parse($user->updated_at)->format('Y-m-d H:i a'))
-            ->editColumn('basic_details', fn ($query) => $this->basicDetails($query))
-            ->editColumn('avg_rating', fn ($query) => round($query->reviews->avg('rating'), 2))
-            ->editColumn('jobs_done', fn ($query) => $query->freelancerBookings->where('status', StatusEnum::COMPLETED)->count())
-            ->editColumn('status', fn ($query) => "<div class='badge {$query->status->color()}'>{$query->status->label()}</div>")
-            ->editColumn('contact', fn ($query) => "<b>Email: </b><a href='mailto:{$query->email}'>{$query->email}</a><br><b>Phone: </b> {$query->phone}")
+            ->editColumn('updated_at', fn(User $user) => Carbon::parse($user->updated_at)->format('Y-m-d H:i a'))
+            ->editColumn('basic_details', fn($query) => $this->basicDetails($query))
+            ->editColumn('avg_rating', fn($query) => round($query->reviews->avg('rating'), 2))
+            ->editColumn('jobs_done', fn($query) => $query->freelancerBookings->where('status', StatusEnum::COMPLETED)->count())
+            ->editColumn('price', fn($query) => intval($query->price) ?? 0)
+            ->editColumn('per_side', fn($query) => intval($query->per_side) ?? 0)
+            ->editColumn('per_hour', fn($query) => intval($query->per_hour) ?? 0)
+            ->editColumn('cover_picture', function ($query) {
+                $imageUrl = $query->freelancerDetail?->cover_picture ?? asset('assets/admin/img/avatars/no-avatar.png');
+                return "<img src='{$imageUrl}' alt='Cover' width='60' class='rounded' />";
+            })
+            
+            ->editColumn('status', fn($query) => "<div class='badge {$query->status->color()}'>{$query->status->label()}</div>")
+            ->editColumn('contact', fn($query) => "<b>Email: </b><a href='mailto:{$query->email}'>{$query->email}</a><br><b>Phone: </b> {$query->phone}")
             ->addColumn('action', 'admin.freelancers.action')
             ->filterColumn('category_name', function ($query, $keyword): void {
                 $query->where('freelancer_categories.name', 'like', "%{$keyword}%");
             })
             ->filterColumn('status', function ($query, $keyword): void {
                 $query->where('users.status', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('promoted', function ($query, $keyword): void {
+                $query->where('freelancer_details.promoted', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('price', function ($query, $keyword): void {
+                $query->where('freelancer_details.price', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('per_side', function ($query, $keyword): void {
+                $query->where('freelancer_details.per_side', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('per_hour', function ($query, $keyword): void {
+                $query->where('freelancer_details.per_hour', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('cover_picture', function ($query, $keyword): void {
+                $query->where('freelancer_details.cover_picture', 'like', "%{$keyword}%");
             })
             ->filterColumn('updated_at', function ($query, $keyword): void {
                 $query->where('users.updated_at', 'like', "%{$keyword}%");
@@ -55,7 +78,7 @@ class FreelancerDataTable extends DataTable
                         ->orWhere('users.phone', 'like', "%{$keyword}%");
                 });
             })
-            ->rawColumns(['action', 'status', 'basic_details', 'contact'])
+            ->rawColumns(['action', 'status', 'promoted', 'basic_details', 'contact', 'cover_picture'])
             ->setRowId('id');
     }
 
@@ -72,7 +95,12 @@ class FreelancerDataTable extends DataTable
             ->leftJoin('cities', 'users.city_id', '=', 'cities.id')
             ->select([
                 'users.*',
-                'freelancer_categories.name as category_name'
+                'freelancer_categories.name as category_name',
+                'freelancer_details.promoted',
+                'freelancer_details.price',
+                'freelancer_details.per_side',
+                'freelancer_details.per_hour',
+                'freelancer_details.promoted_date'
             ])
             ->where('users.user_type', UserTypeEnum::FREELANCER)
             ->orderBy('users.created_at', 'DESC');
@@ -117,6 +145,26 @@ class FreelancerDataTable extends DataTable
                 ->orderable(false),
             Column::make('status')
                 ->title('Status')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('promoted')
+                ->title('Promoted')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('price')
+                ->title('Price')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('per_side')
+                ->title('Per Side')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('per_hour')
+                ->title('per_hour')
+                ->searchable(true)
+                ->orderable(true),
+            Column::make('cover_picture')
+                ->title('Cover_Picture')
                 ->searchable(true)
                 ->orderable(true),
             Column::make('updated_at')

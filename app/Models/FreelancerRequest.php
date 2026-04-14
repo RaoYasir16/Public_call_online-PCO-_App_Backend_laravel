@@ -11,6 +11,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
 class FreelancerRequest extends Model
 {
     use LogsActivity;
+    public const STORAGE_DIRECTORY = 'freelancer_coverpicture';
 
     /**
      * The attributes that are mass assignable.
@@ -65,6 +66,14 @@ class FreelancerRequest extends Model
     {
         $categoryId = $this->data['category_id'] ?? null;
         return $categoryId ? FreelancerCategory::find($categoryId) : null;
+    }
+
+    public function getImageUrlAttribute(): string
+    {
+        if (Storage::disk('public')->exists($this->cover_picture)) {
+            return asset(Storage::disk('public')->url($this->cover_picture));
+        }
+        return asset('assets/admin/img/avatars/no-avatar.png');
     }
 
     /**

@@ -47,7 +47,7 @@ class UserTransformer extends TransformerAbstract
             'freelancer_request_status' => "no-request",
             'freelancer_request_note' => "",
             'about' => "",
-            'category_id' => (int)-1,
+            'category_id' => (int)-1 ,
             'temporary_disabled' => false,
             'freelancer_profile_update_request' => ""
         ];

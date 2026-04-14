@@ -32,7 +32,7 @@ class FreelancerCategory extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn (string $eventName) => "Freelancer category {$eventName}")
+            ->setDescriptionForEvent(fn(string $eventName) => "Freelancer category {$eventName}")
             ->dontSubmitEmptyLogs()
             ->logUnguarded();
     }
@@ -44,9 +44,17 @@ class FreelancerCategory extends Model
      */
     public function getIconUrlAttribute(): string
     {
+        $baseUrl = request()->getSchemeAndHttpHost(); // http://localhost OR https://publiccallonline.com
+    
         if (Storage::disk('public')->exists($this->icon)) {
-            return asset(Storage::disk('public')->url($this->icon));
+            return $baseUrl . Storage::url($this->icon);
         }
-        return asset('assets/admin/img/no-category-icon.png');
+    
+        return $baseUrl . '/assets/admin/img/no-category-icon.png';
+    }
+    
+    public function freelancers()
+    {
+        return $this->hasMany(FreelancerDetail::class, 'category_id');
     }
 }

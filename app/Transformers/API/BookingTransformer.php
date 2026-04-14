@@ -30,8 +30,8 @@ class BookingTransformer extends TransformerAbstract
 
             // User Details
             'user_id' => (int)$booking->user_id,
-            'user_name' => (string)$booking->user->name,
-            'user_image' => (string)$booking->user->profile_picture_url,
+            'user_name'  => optional($booking->user)->name ?? 'N/A',
+            'user_image' => optional($booking->user)->profile_picture_url ?? 'N/A',
 
             // Freelancer Details
             'freelancer_id' => (int)$booking->freelancer_id,
